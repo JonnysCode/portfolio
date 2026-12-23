@@ -987,3 +987,5 @@ kbd { display: inline-block; min-width: 28px; padding: 5px 8px 5px; text-align: 
 .pull__range::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 28px; height: 24px; margin-top: -9px; border: 0; background: #6b4a33; clip-path: polygon(0 0, 100% 0, 78% 100%, 22% 100%); }
 .pull__range::-moz-range-thumb { width: 28px; height: 24px; border: 0; border-radius: 0; background: #6b4a33; clip-path: polygon(0 0, 100% 0, 78% 100%, 22% 100%); }
 .pull__range:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+/* the narrowest phones: five buttons fit beside the name; the bar below does what the map does */
+@media (max-width: 408px) { .hud-btn[data-btn='map'] { display: none; } }

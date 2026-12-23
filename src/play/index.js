@@ -33,7 +33,7 @@ const CARDS = {
   postcard: () => import('./postcard.js').then((m) => m.openPostcard),
 };
 /** The dovetail to cut: a chopping block in front of the porch. */
-const BLOCK = { x: -2.5, z: 5.0, yaw: 0.35 };
+const BLOCK = { x: -0.95, z: 3.5, yaw: 0.35 };
 /** Flat stones, stacked at the end of the jetty. */
 const PEBBLES = { x: 5.35, y: 0.17, z: 18.4 };
 

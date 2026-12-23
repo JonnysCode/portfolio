@@ -41,7 +41,7 @@ export function openDovetail(ctx) {
   const body = [
     h('div', { class: 'help__kicker' }, 'At the Hobelbank'),
     h('h2', { id: 'modal-title', class: 'help__title' }, 'Cut a dovetail'),
-    h('p', { class: 'game__lead' }, 'Four cuts. Press ', h('kbd', {}, 'Space'), ' or tap when the saw sits on the pencil line.'),
+    h('p', { class: 'game__lead' }, matchMedia('(pointer: coarse)').matches ? 'Four cuts. Tap when the saw sits on the pencil line.' : ['Four cuts. Press ', h('kbd', {}, 'Space'), ' or click when the saw sits on the pencil line.']),
     canvas,
     status,
     h('div', { class: 'game__row' }, cutBtn, again, learn),

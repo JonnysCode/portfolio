@@ -1714,10 +1714,11 @@ export function buildWorkshop(ctx, B, rng, halos) {
     sign = ctx.props.makeSign({ text: 'Velowerkstatt', style: 'hanging', bracket: false, width: 1.25, wood: 'oak', seed: 'velowerkstatt' });
     const phi = -1.32, y = 2.62;
     const r = wallR(y);
-    const bx = Math.sin(phi) * (r + 0.55), bz = Math.cos(phi) * (r + 0.55);
+    const bx = Math.sin(phi) * (r + 1.36), bz = Math.cos(phi) * (r + 1.36);
     F.add(MM.metal, rod([Math.sin(phi) * (r - 0.05), y + 0.05, Math.cos(phi) * (r - 0.05)], [bx, y + 0.05, bz], 0.018, 0.016, 5), { color: IRON });
     F.add(MM.metal, rod([Math.sin(phi) * (r - 0.02), y - 0.3, Math.cos(phi) * (r - 0.02)], [Math.sin(phi) * (r + 0.32), y + 0.04, Math.cos(phi) * (r + 0.32)], 0.012, 0.012, 4), { color: IRON, cast: false });
-    sign.position.set(Math.sin(phi) * (r + 0.42), y + 0.03, Math.cos(phi) * (r + 0.42));
+    // (far enough out to read past the open door)
+    sign.position.set(Math.sin(phi) * (r + 0.86), y + 0.03, Math.cos(phi) * (r + 0.86));
     sign.rotation.y = phi + Math.PI / 2 + Math.PI;
     sign.scale.setScalar(0.8);
     sign.traverse((o) => {
@@ -1755,9 +1756,9 @@ export function buildWorkshop(ctx, B, rng, halos) {
     ctx.colliders.addCircle(tw.x, tw.z, 0.42, 'velowerkstatt-truing-stand');
   }
 
-  // warm light inside the workshop, hung by the work lamp over the bench (the
-  // doors spill it out at night)
-  const light = ctx.lights?.addPoint?.(toWorld(0.2, 1.65, -0.55), { color: '#ffb866', day: 1.2, night: 7, distance: 7.5 });
+  // warm light in the doorway: it fills the room, washes the arch and the open
+  // doors, and falls on whoever is working in front of them
+  const light = ctx.lights?.addPoint?.(toWorld(0.03, 1.95, 2.13), { color: '#ffb866', day: 4.6, night: 7, distance: 7.5 });
 
   const animate = !ctx.engine?.reducedMotion;
   let phase = 0;

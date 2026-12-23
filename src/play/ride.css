@@ -33,6 +33,8 @@
 }
 .ride-keys span { margin-right: 11px; }
 .ride-keys span:last-child { margin-right: 0; }
+/* (the bottom of the screen belongs to the thumbs, and to the game's own hints) */
+.ui.is-riding .toasts { top: calc(var(--gutter) + 62px + env(safe-area-inset-top)); bottom: auto; }
 /* thumbs */
 .ride-stick { position: absolute; left: calc(22px + env(safe-area-inset-left)); bottom: calc(26px + env(safe-area-inset-bottom)); width: 128px; height: 128px; border-radius: 50%; touch-action: none; display: grid; place-items: center; }
 .ride-stick::before { content: ''; position: absolute; inset: 14px; border-radius: 50%; border: 1px dashed rgba(245, 217, 142, 0.35); }

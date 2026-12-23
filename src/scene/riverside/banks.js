@@ -234,7 +234,7 @@ export function buildBanks(ctx, B, rng, rocks) {
       let u = 0.6;
       while (u < 5.5 && depthAt(c.x - c.dz * side * u, c.z + c.dx * side * u) > 0.25) u += 0.1;
       const x = c.x - c.dz * side * u, z = c.z + c.dx * side * u;
-      if (nearBridge(x, z, 0.5) || nearFalls(x, z) || nearJetty(x, z, 0.6) || getPathDistance(x, z) < 1.4 || nearShed(x, z)) continue;
+      if (nearBridge(x, z, 0.5) || nearFalls(x, z) || nearJetty(x, z, 0.6) || getPathDistance(x, z) < 1.4 || nearShed(x, z) || Math.hypot(x - 14, z - 10.8) < 2.2) continue; // (…nor in front of the workshop's lens)
       reedClump(x, z, rng.int(7, 13));
       placed++;
     }

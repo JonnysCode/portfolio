@@ -60,6 +60,7 @@ for (const kv of all('param')) {
 
 const userDir = await mkdtemp(path.join(os.tmpdir(), 'woodland-profile-'));
 const context = await chromium.launchPersistentContext(userDir, {
+  executablePath: process.env.CHROMIUM_PATH || undefined,
   viewport: { width: W, height: H },
   deviceScaleFactor: 1,
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl', '--js-flags=--expose-gc', '--enable-precise-memory-info', ...(opt('khr', false) ? ['--enable-angle-features=enableParallelCompileAndLink'] : [])],

@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { readFileSync } from 'node:fs';
+import { prerender } from './scripts/prerender.js';
 
 /**
  * A production build still carrying placeholder content gets a loud reminder:
@@ -30,7 +31,7 @@ function contentReminder() {
 // project sites (/portfolio/) as well as on a custom domain.
 export default defineConfig({
   base: './',
-  plugins: [contentReminder()],
+  plugins: [contentReminder(), prerender()],
   server: { host: true },
   resolve: { dedupe: ['three'] },
   // World modules load lazily (dynamic import), so declare the three.js addons up
@@ -46,7 +47,8 @@ export default defineConfig({
     ],
   },
   build: {
-    target: 'es2022',
+    // (iOS 15.4 and its age-mates have WebGL 2: they get the forest too)
+    target: ['chrome94', 'edge94', 'firefox93', 'safari15.4'],
     chunkSizeWarningLimit: 1200,
   },
 });
