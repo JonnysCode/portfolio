@@ -98,6 +98,11 @@ const DRAW = {
       <path d="M120 54c-16 0-28 9-28 20h56c0-11-12-20-28-20z"/><path d="M110 74v18h20V74"/><circle cx="108" cy="64" r="2.5"/><circle cx="126" cy="61" r="2"/><circle cx="134" cy="68" r="2"/>
       <path d="M62 52l-8 8 8 8M178 52l8 8-8 8"/>`) +
     `<path d="M120 54c-16 0-28 9-28 20h56c0-11-12-20-28-20z" fill="#c9573f" opacity=".45"/>`,
+  zinke: () =>
+    ink(`<path d="M62 30h116l10 10H52z"/><path d="M66 58h92v18H66z"/><path d="M58 63h8v8h-8zM158 63h8v8h-8z"/><path d="M40 62h12l-2 70h-6zM172 62h12l-4 70h-6z"/>
+      <path d="M84 92h56v22H84z"/><path d="M84 96l-8-2v6l8-2M84 106l-8-2v6l8-2M140 96l8-2v6l-8-2M140 106l8-2v6l-8-2"/><circle cx="112" cy="103" r="2.6"/>`) +
+    ink(`<path d="M120 44v12M46 48v12M178 48v12M112 78v12" stroke-dasharray="3 4"/>`, 1.1) +
+    `<path d="M62 30h116l10 10H52z" fill="#a5835c" opacity=".5"/><path d="M84 92h56v22H84z" fill="#6b4a33" opacity=".45"/>`,
   'project-backend': () =>
     ink(`<path d="M70 26h100v108H70z"/><path d="M70 52h100M70 78h100M70 104h100"/><circle cx="82" cy="39" r="2.4"/><circle cx="82" cy="65" r="2.4"/><circle cx="82" cy="91" r="2.4"/><circle cx="82" cy="117" r="2.4"/>
       <path d="M100 39h56M100 65h40M100 91h50M100 117h30"/><path d="M170 52c18 0 22 10 22 22s-4 30 18 30"/>`),

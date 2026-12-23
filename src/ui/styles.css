@@ -969,3 +969,19 @@ kbd { display: inline-block; min-width: 28px; padding: 5px 8px 5px; text-align: 
      could not take focus until the next frame */
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition: none !important; }
 }
+
+/* ── a piece that comes apart: the slider on its page (panel.js pullApart) ───────── */
+.pull { margin: 14px 0 6px; padding: 10px 14px 12px; border-radius: 10px; background: rgba(150, 110, 50, 0.1); box-shadow: inset 0 0 0 1px rgba(90, 60, 25, 0.2); }
+.pull__label { display: block; font-family: var(--font-display); font-weight: 650; font-size: 16px; color: var(--ink); }
+.pull__label span { font-family: var(--font-hand); font-weight: 400; font-size: 19px; color: var(--ink-soft); }
+.pull__row { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+.pull__out { flex: 0 0 7.4em; text-align: right; font-size: 13px; font-weight: 700; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.pull__range { flex: 1; min-width: 0; height: 32px; margin: 0; background: none; appearance: none; -webkit-appearance: none; cursor: grab; }
+.pull__range:active { cursor: grabbing; }
+.pull__range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--berry) var(--v, 0%), rgba(90, 60, 25, 0.26) var(--v, 0%)); }
+.pull__range::-moz-range-track { height: 6px; border-radius: 3px; background: rgba(90, 60, 25, 0.26); }
+.pull__range::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--berry); }
+/* (the thumb is a little dovetail) */
+.pull__range::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 28px; height: 24px; margin-top: -9px; border: 0; background: #6b4a33; clip-path: polygon(0 0, 100% 0, 78% 100%, 22% 100%); }
+.pull__range::-moz-range-thumb { width: 28px; height: 24px; border: 0; border-radius: 0; background: #6b4a33; clip-path: polygon(0 0, 100% 0, 78% 100%, 22% 100%); }
+.pull__range:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }

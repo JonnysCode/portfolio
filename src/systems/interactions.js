@@ -1149,9 +1149,10 @@ export function createInteractions(ctx) {
       }
       return out;
     },
-    /** The first hotspot that opens an entry. */
-    findByEntry(entryId) {
-      return hotspots.find((h) => h.entryId === entryId && h.enabled) ?? null;
+    /** The first hotspot that opens an entry (the one at `area` when a piece stands in several places). */
+    findByEntry(entryId, area = null) {
+      const all = hotspots.filter((h) => h.entryId === entryId && h.enabled);
+      return (area && all.find((h) => h.area === area)) ?? all[0] ?? null;
     },
     /** Screen position (client px) of a hotspot's marker anchor. */
     screenPosition(h, out = {}) {

@@ -180,7 +180,7 @@ export function createJournal(ctx, { onClose, onNavigate, polaroids } = {}) {
       if (reach.primary) out.push(linkBtn(reach.primary, true));
       for (const l of reach.others) out.push(linkBtn(l));
     }
-    for (const l of entry.links ?? []) out.push(h('a', { class: 'stamp-btn', href: l.href, target: '_blank', rel: 'noopener' }, h('span', { html: icon(entryLinkIcon(l)) }), l.label));
+    for (const l of entry.links ?? []) out.push(h('a', { class: `stamp-btn${l.primary ? ' is-primary' : ''}`, href: l.href, target: '_blank', rel: 'noopener' }, h('span', { html: icon(entryLinkIcon(l)) }), l.label));
     return out.length ? h('div', { class: 'journal__links' }, out) : null;
   }
 
@@ -282,6 +282,46 @@ export function createJournal(ctx, { onClose, onNavigate, polaroids } = {}) {
     );
   }
 
+  /**
+   * A piece in the glen that comes apart (ctx.exhibits[entry.id]): a slider on the
+   * page pulls it apart and puts it together, joint by joint. Untouched, the
+   * slider follows the piece.
+   */
+  let letGo = null;
+  function pullApart(entry) {
+    const ex = ctx.exhibits?.[entry.id];
+    if (!ex) return null;
+    const id = `pull-${entry.id}`;
+    const out = h('output', { class: 'pull__out', for: id }, '');
+    const input = h('input', { type: 'range', id, class: 'pull__range', min: '0', max: '100', step: '1', value: String(Math.round(ex.value * 100)) });
+    const show = (v) => {
+      input.style.setProperty('--v', `${v}%`);
+      const text = v < 2 ? 'together' : v > 98 ? 'every joint open' : `${v} % apart`;
+      if (out.textContent !== text) out.textContent = text;
+      input.setAttribute('aria-valuetext', text);
+    };
+    show(Number(input.value));
+    input.addEventListener('input', () => {
+      ex.set(Number(input.value) / 100);
+      show(Number(input.value));
+    });
+    letGo?.();
+    let held = false;
+    input.addEventListener('pointerdown', () => (held = true));
+    input.addEventListener('keydown', () => (held = true));
+    const off = ex.onChange((p) => {
+      if (held) return;
+      input.value = String(Math.round(p * 100));
+      show(Number(input.value));
+    });
+    letGo = () => {
+      off();
+      ex.release();
+      letGo = null;
+    };
+    return h('section', { class: 'pull' }, h('label', { class: 'pull__label', for: id }, 'Pull it apart ', h('span', {}, '· the table in front of you is the slider')), h('div', { class: 'pull__row' }, input, out));
+  }
+
   function render(entry, siblings) {
     const area = AREA_BY_ID[entry.area];
     const info = content.areas[entry.area];
@@ -312,6 +352,7 @@ export function createJournal(ctx, { onClose, onNavigate, polaroids } = {}) {
     return [
       head,
       cta,
+      pullApart(entry),
       words(entry, shown),
       miniature(entry),
       cutList(shown.facts),
@@ -352,6 +393,7 @@ export function createJournal(ctx, { onClose, onNavigate, polaroids } = {}) {
     open(entry, { siblings } = {}) {
       const was = isOpen;
       el.classList.toggle('shows-drafts', showDrafts);
+      letGo?.();
       if (!was) lastFocus = document.activeElement;
       cachedInset = null;
       body.replaceChildren(...render(entry, siblings).filter(Boolean));
@@ -379,6 +421,7 @@ export function createJournal(ctx, { onClose, onNavigate, polaroids } = {}) {
     close() {
       if (!isOpen) return;
       isOpen = false;
+      letGo?.();
       el.classList.remove('is-open', 'is-flip', 'has-more');
       el.setAttribute('aria-hidden', 'true');
       if (lastFocus && document.contains(lastFocus) && lastFocus !== document.body) lastFocus.focus?.({ preventScroll: true });

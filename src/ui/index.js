@@ -463,11 +463,11 @@ export function createUI(ctx) {
     if (!raw) return null;
     const [a, b] = raw.split('/');
     if (a === 'guidebook' || a === 'guide') return { spot: 'glen', entry: null, modal: 'guide' };
-    const entryState = (id) => {
+    const entryState = (id, at = null) => {
       const e = content.getEntry?.(id);
-      return e ? { spot: SPOT_FOR_AREA[e.area] ?? 'glen', entry: id, modal: null } : null;
+      return e ? { spot: (e.alsoIn?.includes(at) ? at : SPOT_FOR_AREA[e.area]) ?? 'glen', entry: id, modal: null } : null;
     };
-    if (SPOT_BY_ID[a]) return (b && entryState(b)) || { spot: a, entry: null, modal: null };
+    if (SPOT_BY_ID[a]) return (b && entryState(b, a)) || { spot: a, entry: null, modal: null };
     return entryState(a);
   }
   function hashFor(st) {
@@ -1109,6 +1109,10 @@ export function createUI(ctx) {
     /** Live polaroids of the pieces (polaroid.js) — also handy from the console. */
     polaroids,
     isPanelOpen: false,
+    /** The entry whose page is open (null when none is). */
+    get currentEntryId() {
+      return journal.isOpen ? currentEntry?.id ?? null : null;
+    },
     isModalOpen: false,
     setProgress(p, label) {
       loader.setProgress(p, label);
@@ -1241,6 +1245,10 @@ export function createUI(ctx) {
     openEntry(id, opts = {}) {
       const entry = content.getEntry(id);
       if (!entry) return console.warn('[ui] unknown entry', id);
+      // (a piece that stands in several places is read where the visitor is: its
+      // neighbours — prev / next — are that place's pages)
+      const here = opts.hotspot?.area ?? opts.area ?? ctx.cameraRig?.spot;
+      if (entry.alsoIn?.includes(here)) entry.area = here;
       const wasOpen = journal.isOpen;
       currentEntry = entry;
       closeModal('nav');
@@ -1261,7 +1269,7 @@ export function createUI(ctx) {
       const rig = ctx.cameraRig;
       if (!rig) return;
       rig.setInset(focusInset());
-      const hs = opts.hotspot ?? ctx.interactions?.findByEntry?.(id);
+      const hs = opts.hotspot ?? ctx.interactions?.findByEntry?.(id, entry.area);
       focusing = true;
       try {
         if (hs) {

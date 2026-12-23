@@ -170,7 +170,7 @@ async function boot() {
   ctx.ui.setProgress(0.05, 'Planting mushrooms…');
   const labels = {
     lighting: 'Hanging the sun…', sky: 'Painting the sky…', atmosphere: 'Letting the mist in…', terrain: 'Rolling out the moss…',
-    oak: 'Growing the Great Oak…', schreinerei: 'Sharpening chisels…', loft: 'Booting the treehouse…', cottage: 'Putting the kettle on…',
+    oak: 'Growing the Great Oak…', schreinerei: 'Sharpening chisels…', loft: 'Booting the treehouse…', cottage: 'Putting the kettle on…', zinke: 'Cutting dovetails…',
     riverside: 'Filling the stream…', vegetation: 'Unfurling ferns…', ambient: 'Waking the fireflies…', post: 'Polishing the lens…',
   };
   // (texture bakes wait until the world is built — see materials.holdBakes — so
