@@ -26,6 +26,7 @@ import { AREA_BY_ID } from '../world/layout.js';
 import { h, svg } from './dom.js';
 import { icon, spotIcon } from './icons.js';
 import { sketchFor } from './sketches.js';
+import { openLightbox } from './lightbox.js';
 import { presentEntry, reachOut, showDrafts, isDraft, linkAddress } from './draft.js';
 import { miniatureFor } from '../content/miniatures.js';
 
@@ -84,15 +85,20 @@ export function createJournal(ctx, { onClose, onNavigate, polaroids } = {}) {
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sketchCard = (entry, cls = '') => h('figure', { class: `polaroid is-sketch${cls}`, style: { '--tilt': '3deg' }, 'aria-hidden': 'true' }, svg(sketchFor(entry)), h('figcaption', {}, 'sketch'));
 
-  /** The owner's photos (a row of polaroids, after the facts). */
+  /** One of the owner's pictures as a polaroid; a tap shows them all at full size. */
+  const print = (entry, i, sizes = '330px') => {
+    const im = entry.images[i];
+    return h('button', { class: 'polaroid__open', type: 'button', 'aria-label': `Look closer: ${im.alt || `${entry.title}, photo ${i + 1}`}`, onclick: () => openLightbox(entry.images, i) },
+      h('img', { src: im.src, srcset: im.srcset ?? null, sizes: im.srcset ? sizes : null, alt: '', loading: 'lazy', decoding: 'async' }));
+  };
+  /** The owner's pictures (a row of polaroids, after the facts; a photo that is the cover is up beside the words). */
   function photos(entry) {
-    if (!entry.images?.length) return null;
+    const from = entry.images?.[0]?.photo ? 1 : 0;
+    if (!(entry.images?.length > from)) return null;
     return h(
       'div',
       { class: 'journal__photos' },
-      entry.images.map((im, i) =>
-        h('figure', { class: 'polaroid', style: { '--tilt': `${(i % 2 ? 1 : -1) * (1.5 + (i % 3))}deg` } }, h('img', { src: im.src, alt: im.alt ?? '', loading: 'lazy' }), im.alt && h('figcaption', {}, im.alt)),
-      ),
+      entry.images.slice(from).map((im, i) => h('figure', { class: 'polaroid', style: { '--tilt': `${(i % 2 ? 1 : -1) * (1.5 + (i % 3))}deg` } }, print(entry, i + from), im.alt && h('figcaption', {}, im.alt))),
     );
   }
 
@@ -103,6 +109,10 @@ export function createJournal(ctx, { onClose, onNavigate, polaroids } = {}) {
    * on their card, without a sketch.
    */
   function figure(entry, people = false) {
+    if (entry.images?.[0]?.photo) {
+      const { alt } = entry.images[0];
+      return h('div', { class: `journal__figure${people ? ' is-solo' : ''}` }, h('figure', { class: 'polaroid is-photo', style: { '--tilt': '-2.2deg' } }, h('span', { class: 'polaroid__window' }, print(entry, 0)), alt && h('figcaption', {}, alt)), !people && sketchCard(entry, ' is-tucked'));
+    }
     if (entry.images?.length) return null;
     if (polaroids?.available(entry.id)) return livePolaroid(entry, people);
     return people ? null : sketchCard(entry);
