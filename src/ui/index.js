@@ -115,6 +115,7 @@ export function createUI(ctx) {
     ctx.env.toggle();
     ctx.audio?.play?.('click');
   });
+  const rideBtn = btn('bikes', 'Ride the bike (R)', () => ctx.play?.ride?.());
   const soundBtn = btn('soundOff', 'Sound on', () => toggleSound(), { 'aria-pressed': 'false' });
   const secretsTag = h(
     'button',
@@ -130,7 +131,7 @@ export function createUI(ctx) {
     h(
       'div',
       { class: 'hud__right' },
-      h('nav', { class: 'hud-actions', 'aria-label': 'Tools' }, btn('book', 'Guidebook — everything at a glance (G)', () => ui.showGuidebook()), btn('map', 'Map of the glen (M)', () => ui.showMap()), nightBtn, soundBtn, btn('help', 'How to explore (H)', () => ui.showHelp())),
+      h('nav', { class: 'hud-actions', 'aria-label': 'Tools' }, btn('book', 'Guidebook — everything at a glance (G)', () => ui.showGuidebook()), btn('map', 'Map of the glen (M)', () => ui.showMap()), rideBtn, nightBtn, soundBtn, btn('help', 'How to explore (H)', () => ui.showHelp())),
       secretsTag,
     ),
   );
@@ -753,6 +754,7 @@ export function createUI(ctx) {
     if (lk === 'g') ui.showGuidebook();
     else if (lk === 'm') ui.showMap();
     else if (lk === 'n') ctx.env?.toggle?.();
+    else if (lk === 'r') ctx.play?.ride?.();
     else if (lk === 'h' || k === '?') ui.showHelp();
   });
 

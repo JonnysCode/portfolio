@@ -989,7 +989,7 @@ export function createCameraRig(ctx) {
   function applyDofScale() {
     const p = portrait();
     const n = ctx.env?.night ?? 0;
-    const k = 1 - p * (1 - (PORTRAIT_DOF + (PORTRAIT_DOF_NIGHT - PORTRAIT_DOF) * n));
+    const k = (1 - p * (1 - (PORTRAIT_DOF + (PORTRAIT_DOF_NIGHT - PORTRAIT_DOF) * n))) * (rig.lensScale ?? 1);
     rig.dofScale = k;
     const S = ctx.post?.settings;
     if (!S) return;

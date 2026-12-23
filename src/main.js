@@ -24,6 +24,7 @@ import { createEnv } from './systems/env.js';
 import { createInteractions } from './systems/interactions.js';
 import { createCameraRig } from './systems/cameraRig.js';
 import { createNightSecrets } from './systems/nightSecrets.js';
+import { createPlay } from './play/index.js';
 // (patches a shader chunk: before anything compiles)
 import './systems/nearFade.js';
 import { createUI } from './ui/index.js';
@@ -186,6 +187,12 @@ async function boot() {
     ctx.nightSecrets = createNightSecrets(ctx);
   } catch (err) {
     console.warn('[boot] night secrets skipped', err);
+  }
+  // the loaner bike, the snow globe, the little games
+  try {
+    ctx.play = createPlay(ctx);
+  } catch (err) {
+    console.warn('[boot] play skipped', err);
   }
   ctx.cameraRig = createCameraRig(ctx);
   // the UI follows the camera (spot bar, labels, banners, keyboard hotspots)

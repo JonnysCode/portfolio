@@ -1,0 +1,51 @@
+/* The ride: the woodland's controls step back, three chips and a hint stay. */
+.ui.is-riding .hud, .ui.is-riding .spotbar, .ui.is-riding .spot-labels, .ui.is-riding .edge-chip, .ui.is-riding .banner { opacity: 0; visibility: hidden; pointer-events: none !important; }
+.ride-hud { position: fixed; inset: 0; z-index: 3; pointer-events: none !important; animation: rideIn 0.6s var(--ease-out); }
+.ride-hud[hidden] { display: none; }
+.ride-hud > *, .ride-hud__top > *, .ride-btns > * { pointer-events: auto; }
+.ride-hud.is-paused { opacity: 0; visibility: hidden; }
+.ride-hud.is-paused * { pointer-events: none !important; }
+@keyframes rideIn { from { opacity: 0; } }
+.ride-hud__top { position: absolute; top: max(var(--gutter), env(safe-area-inset-top)); right: var(--gutter); left: var(--gutter); display: flex; gap: 8px; pointer-events: none !important; }
+.ride-hud__top > :last-child { margin-left: auto; }
+.ride-chip {
+  display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 17px 0 12px; border: 0; border-radius: 999px; cursor: pointer;
+  font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; transition: background 0.2s;
+}
+.ride-chip:hover { background: var(--glass-hi); }
+.ride-chip span { width: 21px; height: 21px; color: var(--gold-2); }
+.ride-chip b { font-weight: 800; }
+.ride-chip.is-on { box-shadow: inset 0 0 0 1.5px var(--gold), 0 8px 24px rgba(8, 10, 4, 0.28); }
+.ride-chip.is-pop { animation: ridePop 0.6s var(--ease-spring); }
+@keyframes ridePop { 35% { transform: scale(1.22); background: rgba(150, 100, 20, 0.7); } }
+.ride-near {
+  position: absolute; left: 50%; bottom: calc(74px + env(safe-area-inset-bottom)); transform: translate(-50%, 10px); display: inline-flex; align-items: center; gap: 10px; max-width: min(88vw, 460px);
+  min-height: 46px; padding: 8px 20px 8px 12px; border: 0; border-radius: 999px; cursor: pointer; font-size: 15.5px; font-weight: 700; opacity: 0; visibility: hidden;
+  transition: opacity 0.2s, transform 0.3s var(--ease-spring), visibility 0.2s;
+}
+.ride-near.is-on { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.ride-near__text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ride-near__key { width: 20px; height: 20px; color: var(--gold-2); }
+.ride-hud kbd { display: inline-grid; place-items: center; min-width: 25px; height: 25px; padding: 0 7px; border-radius: 6px; font: 700 12px/1 var(--font-body); color: var(--ink); background: linear-gradient(#fffaf0, #ead9b4); box-shadow: 0 2px 0 rgba(60, 38, 12, 0.6); }
+.ride-keys {
+  position: absolute; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 7px; margin: 0; white-space: nowrap;
+  font-size: 13.5px; font-weight: 700; color: var(--glass-text); text-shadow: 0 1px 4px rgba(10, 12, 4, 0.85), 0 0 12px rgba(10, 12, 4, 0.6);
+}
+.ride-keys span { margin-right: 11px; }
+.ride-keys span:last-child { margin-right: 0; }
+/* thumbs */
+.ride-stick { position: absolute; left: calc(22px + env(safe-area-inset-left)); bottom: calc(26px + env(safe-area-inset-bottom)); width: 128px; height: 128px; border-radius: 50%; touch-action: none; display: grid; place-items: center; }
+.ride-stick::before { content: ''; position: absolute; inset: 14px; border-radius: 50%; border: 1px dashed rgba(245, 217, 142, 0.35); }
+.ride-stick__knob { width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #d0614a, var(--berry) 55%, var(--berry-deep)); box-shadow: inset 0 0 0 1.5px rgba(245, 217, 142, 0.6), 0 4px 12px rgba(20, 8, 2, 0.45); pointer-events: none; }
+.ride-btns { position: absolute; right: calc(22px + env(safe-area-inset-right)); bottom: calc(26px + env(safe-area-inset-bottom)); display: flex; align-items: flex-end; gap: 12px; pointer-events: none !important; }
+.ride-btn { width: 58px; height: 58px; padding: 16px; border: 0; border-radius: 50%; touch-action: none; cursor: pointer; }
+.ride-btn.is-hop { width: 78px; height: 78px; padding: 22px; margin-bottom: 14px; color: var(--gold-2); }
+.ride-btn:active { background: var(--glass-hi); transform: scale(0.94); }
+.is-touch .ride-near { bottom: calc(176px + env(safe-area-inset-bottom)); }
+@media (max-width: 420px) {
+  .ride-chip { padding: 0 13px 0 9px; font-size: 14px; gap: 6px; }
+}
+@media (max-height: 480px) {
+  .is-touch .ride-near { bottom: calc(24px + env(safe-area-inset-bottom)); }
+  .ride-stick { width: 112px; height: 112px; }
+}
