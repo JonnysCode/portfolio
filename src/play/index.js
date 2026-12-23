@@ -10,6 +10,7 @@
 //   ctx.feats                       achievements (feats.js)
 // ─────────────────────────────────────────────────────────────────────────────
 import * as THREE from 'three';
+import { celebrate } from './calendar.js';
 import { getHeight } from '../world/ground.js';
 import { makeBike } from '../scene/riverside/bike.js';
 import { createFeats } from './feats.js';
@@ -31,11 +32,17 @@ const CARDS = {
   dovetail: () => import('./dovetail.js').then((m) => m.openDovetail),
   terminal: () => import('./terminal.js').then((m) => m.openTerminal),
   postcard: () => import('./postcard.js').then((m) => m.openPostcard),
+  stars: () => import('./stars.js').then((m) => m.openStars),
 };
 /** The dovetail to cut: a chopping block in front of the porch. */
 const BLOCK = { x: -0.95, z: 3.5, yaw: 0.35 };
 /** Flat stones, stacked at the end of the jetty. */
 const PEBBLES = { x: 5.35, y: 0.17, z: 18.4 };
+/** Where the owner's photos hang, per area (prints.js). */
+const PHOTO_LINES = {
+  bikes: { from: [18.8, 2.25, 9.6], to: [20.5, 2.0, 11.1], posts: [false, true] },
+  woodworking: { from: [-3.3, 2.35, 1.7], to: [-0.7, 2.3, 1.9] },
+};
 
 export function createPlay(ctx) {
   ctx.feats = createFeats(ctx);
@@ -79,6 +86,8 @@ export function createPlay(ctx) {
   group.add(signObj);
 
   const play = {
+    /** The lap somebody sent along (#race=…), to race against. */
+    challenge: null,
     busy: false,
     makeLoaner,
     swapParked(b) {
@@ -124,6 +133,50 @@ export function createPlay(ctx) {
       opening = false;
     }
   }
+  /** Race the ghost from the link: on the bike, and the lap begins. */
+  async function race() {
+    if (!mods.ride?.active) await ride();
+    if (mods.ride?.active && !mods.ride.lap.on) mods.ride.startLap();
+  }
+  function challenge(hash) {
+    if (!hash?.startsWith('#race=')) return null;
+    return import('./ghost.js').then(({ raceFrom }) => {
+      const lap = raceFrom(hash);
+      if (!lap) return ctx.ui?.toast?.('That lap link is damaged. Ask for a new one.', 5000, { icon: 'flag' });
+      play.challenge = lap;
+      return lap;
+    });
+  }
+  const linked = challenge(location.hash);
+  play.linked = !!linked;
+  /** Tells about the lap from the link → false when there is none. */
+  play.announce = () => {
+    setTimeout(() => !play.riding && !play.busy && !ctx.ui.isModalOpen && celebrate(ctx), 14000);
+    if (!linked) return false;
+    linked.then((lap) => lap && tellRace(lap));
+    return true;
+  };
+  function tellRace(lap) {
+    ctx.ui.toast(`Somebody rode a lap of the glen in ${lapTime(lap.t)} and left you their ghost.`, 16000, { icon: 'flag', cls: 'is-gold', action: { label: 'Race it', onClick: race } });
+  }
+  window.addEventListener('hashchange', (e) => {
+    const at = e.newURL.indexOf('#race=');
+    if (at >= 0) challenge(e.newURL.slice(at))?.then((lap) => lap && tellRace(lap));
+  });
+  // a gamepad says hello with its first press
+  window.addEventListener('gamepadconnected', () => {
+    if (mods.ride?.active || ctx.ui?.inIntro) return;
+    ctx.ui?.toast?.('A gamepad! The loaner bike likes those: stick to ride, A hops, Y starts a lap, B hops off.', 8000, { icon: 'bikes', action: { label: 'Ride', onClick: () => ride() } });
+  });
+
+  // the constellations found in the telescope stand in the night sky
+  let sky = null;
+  play.lightStars = (found) => (sky ??= import('./constellations.js').then((m) => m.createConstellations(ctx))).then((s) => s.light(found)).catch((e) => console.warn('[play] no constellations', e));
+  import('./starfigures.js').then(({ foundStars }) => {
+    const found = foundStars();
+    if (found.size) play.lightStars(found);
+  });
+
   let starting = false;
   async function ride() {
     if (mods.ride?.active) return mods.ride.stop();
@@ -183,6 +236,11 @@ export function createPlay(ctx) {
     ctx.interactions?.add?.(pebbles, { area: 'glen', kind: 'action', label: 'Flat stones', summary: 'Made for skipping', markerHeight: 0.5, onActivate: () => open('stones') });
   }
 
+  // ── the owner's photos, hung on a line where they belong (once there are any) ─
+  if (Object.values(ctx.content.entries).some((e) => e.images?.some((i) => i.photo))) {
+    import('./prints.js').then(({ createPrints }) => createPrints(ctx, PHOTO_LINES)).catch((e) => console.warn('[play] photo lines skipped', e));
+  }
+
   // ── pull Zinke all the way apart and together again; read every page ──────
   let apart = false;
   ctx.exhibits?.zinke?.onChange?.((p) => {
@@ -214,6 +272,7 @@ export function createPlay(ctx) {
 
   return play;
 }
+const lapTime = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
 
 const CODE = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
 const KONAMI_LENGTH = CODE.length;

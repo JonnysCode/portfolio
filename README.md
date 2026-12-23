@@ -23,13 +23,17 @@ The 📖 guidebook lists everything on one page, and the 🗺 map jumps anywhere
 ### Things to do
 
 * 🚲 **Ride the loaner bike** (R): twelve golden acorns, springy toadstools, a
-  lap against the clock, a bell the villagers answer to.
+  bell the villagers answer to. Keyboard, touch or a gamepad.
+* 👻 **Race a lap** (L): your best one rides along as a ghost, and *Challenge a
+  friend* puts that ghost into a link.
+* 🔭 **Join the stars** in the loft's telescope: five constellations, which then
+  hang between the trees every night.
 * 🪚 **Cut a dovetail** on the chopping block, by hand and by eye.
 * 🍄 **Play the fairy ring**, 🪨 **skip stones** off the jetty, 📮 send a
   **postcard** (P) from wherever you stand, 💻 log in to the loft's **terminal** (T).
 * ❄️ **Shake the snow globe**, and it is winter. (It also snows by itself from
-  20 December to 6 January.)
-* 🔎 Eleven secrets and fifteen feats, some only after dark. The **cabinet of
+  20 December to 6 January. On a few days of the year there are fireworks.)
+* 🔎 Eleven secrets and seventeen feats, some only after dark. The **cabinet of
   curiosities** (C) keeps count and gives riddles, not answers.
 
 Under the hood: a sculpted Great Oak, GPU-baked painterly textures (bark,
@@ -61,10 +65,16 @@ The same content is written as plain HTML into `index.html` at build time
 ([`scripts/prerender.js`](scripts/prerender.js)) for search engines and visitors
 without JavaScript; the site's address for link previews is set there too.
 
-Photos: put them in `public/images/` and add them to an entry:
+**Photos:** drop them into the project's folder in [`photos/`](photos/README.md) and
+that is all. The first one becomes the cover of its page, the file name its
+caption, and prints appear on a line at the Schreinerei and the Velowerkstatt.
+Run `npm run photos` before you commit them: this repository is public, and
+phones write the place into every photo.
+
+Other images (screenshots, say) go into `public/images/` and into the entry:
 
 ```js
-images: [{ src: 'images/dining-table.jpg', alt: 'Oak dining table with breadboard ends' }],
+images: [{ src: 'images/zinke-plan.webp', alt: 'One of the free furniture plans' }],
 ```
 
 ## Develop
@@ -77,7 +87,7 @@ npm run preview    # serve the build
 ```
 
 Handy URL flags: `?night=1` (start at night), `?q=low|medium|high` (quality
-tier), `?snow=0|1` (winter off / on), `?debug`, `?only=oak,terrain` (build only some modules). In the browser
+tier), `?snow=0|1` (winter off / on), `?day=8-1` (what the glen does on a date), `?debug`, `?only=oak,terrain` (build only some modules). In the browser
 console, `__woodland.debug` has helpers such as `goTo('woodworking')`,
 `view('bikes-close')` and `stats()`.
 

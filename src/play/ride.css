@@ -51,3 +51,9 @@
   .is-touch .ride-near { bottom: calc(24px + env(safe-area-inset-bottom)); }
   .ride-stick { width: 112px; height: 112px; }
 }
+/* ahead of or behind the ghost, for a moment at every hoop */
+.ride-split { position: absolute; top: calc(74px + env(safe-area-inset-top)); left: 50%; min-width: 92px; margin-left: -46px; padding: 6px 14px; border-radius: 999px; text-align: center; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; opacity: 0; }
+.ride-split.is-on { animation: rideSplit 2s ease-out; }
+.ride-split.is-ahead { color: #17301a; background: #bfe89a; }
+.ride-split.is-behind { color: #4a120a; background: #ffc3a8; }
+@keyframes rideSplit { 0% { opacity: 0; transform: translateY(10px) scale(0.8); } 12%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-8px); } }

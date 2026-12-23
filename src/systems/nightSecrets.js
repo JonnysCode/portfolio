@@ -143,6 +143,7 @@ export function createNightSecrets(ctx) {
   {
     const tp = ctx.sites?.loft?.anchors?.telescope;
     if (tp) {
+      let look = 0; // (a moment for Saturn, then the constellations: play/stars.js)
       const sphere = proxy(new THREE.SphereGeometry(0.55, 10, 8), new THREE.Vector3(tp.x, tp.y + 0.05, tp.z), 'night-secret-telescope');
       const at = new THREE.Vector3(tp.x, tp.y + 0.2, tp.z);
       it.add(sphere, {
@@ -154,7 +155,9 @@ export function createNightSecrets(ctx) {
         focus: { distance: 2.6, lift: 0.1 },
         onActivate: () => {
           burst(new THREE.Vector3(tp.x, tp.y + 0.9, tp.z), { radius: 0.35, color: '#e9f0ff', color2: '#ffe9b0' });
-          speak('Saturn, with its rings! And the moon is so close tonight.', at);
+          speak('Saturn, with its rings! And what are those bright ones?', at);
+          clearTimeout(look);
+          look = setTimeout(() => !ctx.ui?.isModalOpen && !ctx.ui?.isPanelOpen && !ctx.riding && ctx.play?.open?.('stars'), 2300);
         },
       });
     }
