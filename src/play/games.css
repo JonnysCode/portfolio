@@ -1,0 +1,59 @@
+/* The little games that open as a card (dovetail, terminal, postcard). */
+.game__lead { margin: 6px 0 14px; color: var(--ink-soft); }
+.game__lead kbd, .help__keys kbd { white-space: nowrap; }
+.game__canvas { display: block; width: auto; max-width: 100%; height: auto; max-height: max(200px, calc(88vh - 300px)); margin: 0 auto; border-radius: 10px; touch-action: none; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(60, 38, 12, 0.5), 0 6px 18px rgba(60, 38, 12, 0.28); }
+.game__status { min-height: 52px; margin: 14px 0 12px; font-size: 16px; line-height: 1.45; color: var(--ink-soft); }
+.game__status b { font-family: var(--font-title); font-size: 25px; font-weight: 600; color: var(--berry); margin-right: 4px; vertical-align: -1px; }
+.game__status small { display: block; margin-top: 3px; font-size: 14px; color: var(--ink-faint); }
+.game__status.is-verdict { animation: verdictIn 0.5s var(--ease-spring); }
+@keyframes verdictIn { from { transform: scale(0.94); opacity: 0; } }
+.game__row { display: flex; flex-wrap: wrap; gap: 10px; }
+.game__row [hidden] { display: none; }
+.modal__card.is-dovetail { width: min(720px, 100%); }
+
+/* ── the Code Loft's terminal ── */
+.modal__card.is-terminal { width: min(820px, 100%); padding: 0; background: #0d1511; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px rgba(160, 220, 180, 0.25), 0 0 0 7px #2a2019, 0 0 0 8px rgba(245, 217, 142, 0.35), var(--shadow-3); }
+.is-terminal .modal__close { position: absolute; top: 6px; right: 8px; margin: 0; width: 32px; height: 32px; padding: 8px; }
+.term { display: flex; flex-direction: column; height: min(64vh, 560px); font: 500 14.5px/1.55 ui-monospace, 'SF Mono', 'Cascadia Mono', 'JetBrains Mono', Menlo, Consolas, monospace; color: #b9e6c4; background: radial-gradient(ellipse at 50% 30%, rgba(80, 160, 110, 0.13), transparent 70%); position: relative; }
+.term::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px); }
+.term__bar { padding: 11px 16px; font-size: 12.5px; color: #86a890; border-bottom: 1px solid rgba(160, 220, 180, 0.16); }
+.term__out { flex: 1; overflow-y: auto; padding: 14px 16px 4px; white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-color: #3b5a46 transparent; }
+.term__out a { color: #ffd98a; }
+.term__out .is-cmd { color: #f2fff5; }
+.term__out .is-hi { color: #ffd98a; }
+.term__out .is-dim { color: #7fa38a; }
+.term__out .is-err { color: #ff9d86; }
+.term__line { display: flex; gap: 9px; padding: 6px 16px 14px; align-items: baseline; }
+.term__prompt { color: #ffd98a; white-space: nowrap; }
+.term__in { flex: 1; min-width: 0; border: 0; padding: 0; font: inherit; font-size: 16px; color: #f2fff5; background: none; outline: none; caret-color: #ffd98a; }
+@media (max-width: 720px) {
+  .modal__card.is-terminal { border-radius: 14px 14px 0 0; }
+  .term { height: 70dvh; font-size: 13px; }
+}
+
+/* ── the postcard ── */
+.modal__card.is-postcard { width: min(860px, 100%); }
+.postcard__img { display: block; width: auto; max-width: 100%; height: auto; max-height: max(210px, calc(88vh - 270px)); margin: 0 auto; aspect-ratio: 3 / 2; border-radius: 3px; background: #efe2c4; box-shadow: 0 2px 4px rgba(60, 38, 12, 0.25), 0 14px 34px rgba(60, 38, 12, 0.32); transform: rotate(-0.6deg); }
+.postcard__form { display: flex; flex-wrap: wrap; gap: 12px 10px; align-items: end; margin-top: 22px; }
+.postcard__form label { flex: 1 1 260px; font-size: 14px; font-weight: 700; color: var(--ink-soft); }
+.postcard__form input { display: block; width: 100%; margin-top: 5px; padding: 9px 13px; border: 1px solid var(--rule-strong); border-radius: 8px; font: 600 23px/1.2 var(--font-hand); color: var(--ink); background: rgba(255, 252, 244, 0.7); }
+
+/* ── a stage in the glen (melody, stones) ── */
+.stage { position: fixed; inset: 0; z-index: 3; animation: rideIn 0.6s var(--ease-out); }
+.stage__surface { position: absolute; inset: 0; touch-action: none; cursor: default; }
+.stage .ride-hud__top { pointer-events: none; }
+.stage .ride-chip { pointer-events: auto; }
+.stage__title { cursor: default; }
+.stage__score:not(:empty) { width: auto !important; height: auto !important; padding-left: 10px; border-left: 1px solid var(--glass-edge); font-weight: 800; }
+.stage__hint {
+  position: absolute; left: 50%; bottom: calc(40px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: min(88vw, 620px); margin: 0; text-align: center; pointer-events: none;
+  font: 600 27px/1.25 var(--font-hand); color: #fff6de; text-shadow: 0 1px 3px rgba(10, 12, 4, 0.95), 0 0 14px rgba(10, 12, 4, 0.8), 0 0 34px rgba(10, 12, 4, 0.6);
+}
+.stage__hint.is-new { animation: hintIn 0.45s var(--ease-spring); }
+@keyframes hintIn { from { opacity: 0; transform: translate(-50%, 9px); } }
+.stage__hint kbd { padding: 2px 8px; border-radius: 6px; font: 700 13px/1.4 var(--font-body); color: var(--ink); background: linear-gradient(#fffaf0, #ead9b4); text-shadow: none; box-shadow: 0 2px 0 rgba(60, 38, 12, 0.6); vertical-align: 3px; }
+.stones__gauge { position: absolute; right: max(26px, 7vw); top: 50%; width: 26px; height: 184px; margin-top: -92px; border-radius: 999px; pointer-events: none; }
+.stones__sweet { position: absolute; left: 4px; right: 4px; bottom: calc(13px + 158px * 0.71); height: calc(158px * 0.14); border-radius: 999px; background: linear-gradient(#ffe39a, #e2a63a); box-shadow: 0 0 14px rgba(255, 210, 110, 0.5); }
+.stones__needle { position: absolute; left: -7px; right: -7px; bottom: 11px; height: 4px; border-radius: 4px; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); }
+.stones__gauge.is-hot { background: rgba(190, 130, 30, 0.6); }
+@media (max-width: 720px) { .stage__hint { font-size: 23px; bottom: calc(64px + env(safe-area-inset-bottom)); } }

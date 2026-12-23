@@ -849,6 +849,7 @@ export function buildWater(ctx, { rocks = [], impacts = [], bridge = null, proxi
     depthWrite: false,
   });
   material.name = 'riverside-water';
+  material.defines.SNOW_OFF = ''; // (the stream never freezes over: systems/season.js)
   // (the live uniforms, for tuning from the console: mask, colours, impacts)
   material.userData.uniforms = u;
   material.onBeforeCompile = (shader) => {

@@ -181,6 +181,8 @@ export function createJournal(ctx, { onClose, onNavigate, polaroids } = {}) {
       for (const l of reach.others) out.push(linkBtn(l));
     }
     for (const l of entry.links ?? []) out.push(h('a', { class: `stamp-btn${l.primary ? ' is-primary' : ''}`, href: l.href, target: '_blank', rel: 'noopener' }, h('span', { html: icon(entryLinkIcon(l)) }), l.label));
+    // (a page with a game to it: src/play)
+    if (entry.play && ctx.play?.open) out.push(h('button', { type: 'button', class: 'stamp-btn', onclick: () => ctx.play.open(entry.play.game) }, h('span', { html: icon(entry.play.icon ?? 'sparkle') }), entry.play.label));
     return out.length ? h('div', { class: 'journal__links' }, out) : null;
   }
 

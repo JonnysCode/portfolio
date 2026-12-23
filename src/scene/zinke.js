@@ -12,7 +12,7 @@
 // that slides along its own path (CPU, only while it moves — a few thousand
 // vertices), so a table costs one draw call however many parts it has.
 //
-//   ctx.exhibits.zinke = { set(p), release(), get value(), onChange(fn) }
+//   ctx.exhibits.zinke = { set(p), release(), get value(), get held(), onChange(fn) }
 //     p = 0 assembled … 1 fully apart. set() takes the wheel (the slider on the
 //     journal page), release() hands it back to the idle breathing.
 //
@@ -408,6 +408,10 @@ export default async function build(ctx) {
     },
     get value() {
       return value;
+    },
+    /** Whether somebody's hand is on the slider. */
+    get held() {
+      return manual !== null;
     },
     onChange(fn) {
       listeners.add(fn);

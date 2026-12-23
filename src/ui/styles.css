@@ -236,6 +236,8 @@ a { -webkit-tap-highlight-color: transparent; }
 .plate__name, .plate__tag { display: block; }
 .plate__name { font-weight: 600; font-size: 22px; letter-spacing: 0; line-height: 1.05; color: #fff6e0; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.3); }
 .plate__tag { margin-top: 2px; font-family: var(--font-hand); font-size: 19px; line-height: 1.05; color: var(--gold-2); }
+/* (narrower windows: two balanced lines, so the plate stays clear of the Code Loft's label) */
+@media (max-width: 1380px) { .plate__tag { max-width: 330px; text-wrap: balance; } }
 .hud__right { display: grid; justify-items: end; gap: 8px; }
 .hud-actions { display: flex; gap: 8px; }
 .hud-btn {

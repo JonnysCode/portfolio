@@ -76,6 +76,7 @@ export const areas = {
  *   tags       short keywords
  *   images     [{ src, alt }]
  *   links      [{ label, href }]
+ *   play       { game, label, icon } a button that opens one of the games (src/play)
  *   featured   shown first in the guidebook
  */
 export const entries = {
@@ -167,6 +168,7 @@ export const entries = {
     summary: 'Whatever is currently clamped to my bench.',
     body: ['DRAFT — Share what you are working on right now. Visitors love a peek behind the scenes.'],
     tags: ['WIP'],
+    play: { game: 'dovetail', label: 'Cut a dovetail', icon: 'dovetail' },
   },
 
   // ─── Bikes ────────────────────────────────────────────────────────────────
@@ -366,10 +368,11 @@ export const entries = {
     facts: [
       ['Stack', 'three.js, Vite, vanilla JS'],
       ['Assets', '100% procedural — no model or texture files'],
-      ['Extras', 'day/night, secrets to find, synthesized sound'],
+      ['Extras', 'a bike to ride, winter in a snow globe, a terminal, secrets, synthesized sound'],
     ],
     tags: ['three.js', 'WebGL', 'Creative coding', 'Procedural'],
     links: [{ label: 'Source on GitHub', href: 'https://github.com/JonnysCode/portfolio' }],
+    play: { game: 'terminal', label: 'Open the terminal', icon: 'terminal' },
     featured: true,
   },
 

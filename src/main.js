@@ -27,6 +27,7 @@ import { createNightSecrets } from './systems/nightSecrets.js';
 import { createPlay } from './play/index.js';
 // (patches a shader chunk: before anything compiles)
 import './systems/nearFade.js';
+import { createSeason } from './systems/season.js';
 import { createUI } from './ui/index.js';
 import { createAudio } from './audio/audio.js';
 import { installDebug } from './debug.js';
@@ -187,6 +188,11 @@ async function boot() {
     ctx.nightSecrets = createNightSecrets(ctx);
   } catch (err) {
     console.warn('[boot] night secrets skipped', err);
+  }
+  try {
+    ctx.season = createSeason(ctx);
+  } catch (err) {
+    console.warn('[boot] no snow this year', err);
   }
   // the loaner bike, the snow globe, the little games
   try {
