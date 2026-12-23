@@ -286,11 +286,13 @@ export function createRide(ctx, { bike: parked, sign, home }) {
     if (S.bellT > 0) return;
     S.bellT = 0.35;
     play('bikebell');
-    let best = null, bd = 6.5;
+    let best = null, bd = Infinity;
     for (const v of villagers()) {
       v.o.getWorldPosition(_w);
-      const d = Math.hypot(_w.x - S.x, _w.z - S.z);
-      if (d < bd && Math.abs(_w.y - S.y) < 3.2) {
+      const far = Math.hypot(_w.x - S.x, _w.z - S.z);
+      // (somebody who has not answered yet goes first: neighbours take turns)
+      const d = far + (greeted.has(v.o.uuid) ? 4 : 0);
+      if (far < 6.5 && d < bd && Math.abs(_w.y - S.y) < 3.2) {
         bd = d;
         best = v;
       }

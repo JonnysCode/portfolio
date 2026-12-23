@@ -22,7 +22,8 @@
 //   ui.showPrompt / hidePrompt / showRideHUD / hideRideHUD   (legacy no-ops)
 //   ui.followLink('#spot/entryId')  ui.swipeTravelled(fromId, toId)  (undo toast)
 // Keyboard: ←/→ previous/next spot (or page while a journal page is open),
-// 1–6 jump to a spot, G guidebook, M map, N day/night, H help, Esc closes.
+// 1–6 jump to a spot, G guidebook, M map, N day/night, H help, Esc closes;
+// C cabinet of curiosities, and from src/play/: R ride, P postcard, T terminal.
 // Deep links & history: #spot, #spot/entryId (and #guidebook); every place, page
 // and book pushes a history entry, so Back (Android's gesture too) closes the
 // open page / book or glides back to the previous place. A link on load skips
