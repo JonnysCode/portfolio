@@ -15,6 +15,7 @@ import * as layout from './world/layout.js';
 import * as ground from './world/ground.js';
 import { buildWorld, moduleStats } from './world/index.js';
 import * as content from './content/content.js';
+import photos from 'virtual:photos';
 import * as props from './props/index.js';
 import { createColliders } from './systems/colliders.js';
 import { createEnv } from './systems/env.js';
@@ -81,6 +82,8 @@ function webglAvailable() {
 
 /** Boot phase marker (scripts/profile.mjs reads `woodland:*` marks). */
 const mark = (name) => performance.mark?.(`woodland:${name}`);
+
+content.attachPhotos(photos);
 
 async function boot() {
   mark('boot');

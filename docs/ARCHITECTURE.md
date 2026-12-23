@@ -183,11 +183,19 @@ discoveries. Content lives only in `src/content/content.js`.
 * `index.js` is all that boots: the parked bike, the props, the hotspots and keys. Every
   game is a dynamic import behind `ctx.play.open(name)` / `ctx.play.ride()`.
 * `LAZY` games own the camera (`ride`, `melody`, `stones`): they use `stage.js` or
-  `rig.setOverride()` and set `ctx.play.busy`; `CARDS` (`dovetail`, `terminal`, `postcard`)
+  `rig.setOverride()` and set `ctx.play.busy`; `CARDS` (`dovetail`, `terminal`, `postcard`,
+  `stars`)
   open in a modal (`ui.openModal`). `ui.root.is-riding` puts the woodland's own controls away.
 * `ride.js`: bike physics on `getHeight` + `colliders`, floors (bridge, jetty, water) in
   `floorAt`; acorns, toadstools and the lap's gates are data in `acorns.js`. It pauses
   whenever a page or modal is open. `mods.ride.teleport(x, z, yaw)` helps testing.
+* `ghost.js`: a lap as a string (five samples a second, about 1 KB). The best one is kept as
+  `woodland:ghost`; a link carries one in `#race=…`. `unpack()` trusts nothing: it checks the
+  bounds, the time and that the path passes every hoop.
+* `starfigures.js` is the data of the constellations, `stars.js` the telescope's eyepiece,
+  `constellations.js` the figures in the night sky (one additive mesh each).
+* `prints.js` hangs the owner's photos on a line (`PHOTO_LINES` in `index.js`); it only loads
+  when there are photos. `calendar.js` knows the days with fireworks.
 * **Feats** (`ctx.feats.award(id)`), secrets and records are shown by
   `src/ui/curiosities.js`; everything is kept in `localStorage` (`woodland:*`).
 * **Winter** (`src/systems/season.js`): one uniform and a patch to the standard materials
@@ -223,6 +231,7 @@ src/systems/           cameraRig (spots), interactions (hotspots), colliders, en
 src/play/              the bike ride, mini-games and their props (lazy chunks)
 src/ui/  src/audio/    HTML overlay & synthesized sound
 scripts/shots.mjs      screenshot / smoke harness
+scripts/photos.js      photos/<entry id>/ → WebP, `virtual:photos`; `npm run photos` cleans them
 scripts/prerender.js   the guidebook as HTML in index.html, structured data, sitemap
 ```
 

@@ -54,6 +54,10 @@ export function renderCuriosities(ctx, { close }) {
       thing('bikes', 'Ride the bike', () => ctx.play?.ride?.()),
       thing('dovetail', 'Cut a dovetail', () => ctx.play?.open?.('dovetail')),
       thing('stone', 'Skip stones', () => ctx.play?.open?.('stones')),
+      thing('moon', 'Look at the stars', () => {
+        ctx.env?.setNight?.(true);
+        ctx.play?.open?.('stars');
+      }),
       thing('camera', 'Take a postcard', () => ctx.play?.open?.('postcard')),
     ),
     h('h3', { class: 'curio__head' }, 'Secrets ', h('span', {}, `${s.found} / ${s.total}`)),
@@ -67,6 +71,7 @@ export function renderCuriosities(ctx, { close }) {
     h('dl', { class: 'curio__records' }, [
       ['Golden acorns', `${acorns} / ${ACORNS.length}`],
       ['Glen lap', best('lap', lapTime)],
+      ['Constellations', `${read('woodland:stars')} / 5`],
       ['Skipped stone', best('stones', (v) => `${v} skips`)],
       ['Mushroom melody', best('melody', (v) => `${v} notes`)],
       ['Dovetail', best('dovetail', (v) => `${v.toFixed(2)} mm off`)],

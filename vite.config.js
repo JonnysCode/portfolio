@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { readFileSync } from 'node:fs';
+import { photos } from './scripts/photos.js';
 import { prerender } from './scripts/prerender.js';
 
 /**
@@ -31,7 +32,7 @@ function contentReminder() {
 // project sites (/portfolio/) as well as on a custom domain.
 export default defineConfig({
   base: './',
-  plugins: [contentReminder(), prerender()],
+  plugins: [contentReminder(), photos(), prerender()],
   server: { host: true },
   resolve: { dedupe: ['three'] },
   // World modules load lazily (dynamic import), so declare the three.js addons up
@@ -50,5 +51,8 @@ export default defineConfig({
     // (iOS 15.4 and its age-mates have WebGL 2: they get the forest too)
     target: ['chrome94', 'edge94', 'firefox93', 'safari15.4'],
     chunkSizeWarningLimit: 1200,
+    // three.js in a file of its own: fetched alongside the app, and still in the
+    // visitor's cache after the next change to the glen
+    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'three', test: /node_modules[\\/]three[\\/]build/ }] } } },
   },
 });

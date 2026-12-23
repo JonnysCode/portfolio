@@ -602,6 +602,8 @@ export function createUI(ctx) {
   function buildIntro() {
     const enter = h('button', { class: 'stamp-btn is-primary is-big', type: 'button', onclick: () => enterWoodland() }, 'Enter the woodland');
     const skip = h('button', { class: 'linkish', type: 'button', onclick: () => skipToGuidebook() }, 'Just show me the guidebook');
+    // (a link with somebody's lap in it)
+    const raceNote = ctx.play?.linked && h('p', { class: 'intro__race' }, h('span', { html: icon('flag') }), 'Somebody challenges you to a lap of the glen. Their ghost is waiting by the bike.');
     const card = h(
       'section',
       { class: 'intro__card', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'intro-title' },
@@ -612,6 +614,7 @@ export function createUI(ctx) {
       svg(`<svg class="intro__flourish" viewBox="0 0 200 16" aria-hidden="true">${SPRIG}</svg>`),
       h('p', { class: 'intro__tag' }, tagRoles(P.tagline)),
       h('p', { class: 'intro__text' }, P.intro),
+      raceNote,
       h('div', { class: 'intro__actions' }, enter, skip),
       h('p', { class: 'intro__note' }, h('span', { html: icon('soundOn') }), isTouch ? 'With sound · drag to look around · tap the sparkles' : 'With sound · drag to look around · click the sparkles'),
     );
@@ -702,12 +705,20 @@ export function createUI(ctx) {
     ui.showGuidebook();
   }
   function showHintOnce() {
+    if (ctx.play?.announce?.()) return; // (came for a race: that first)
     let seen = false;
     try {
       seen = localStorage.getItem(HINT_KEY) === '1';
       localStorage.setItem(HINT_KEY, '1');
     } catch {
       /* ignore */
+    }
+    // somebody who has been here before: how far they got, and what is left
+    const s = ctx.interactions?.secrets?.(), f = ctx.feats?.count();
+    const got = (s?.found ?? 0) + (f?.found ?? 0), all = (s?.total ?? 0) + (f?.total ?? 0);
+    if (seen && got > 0) {
+      ui.toast(got === all ? 'Welcome back! You know every corner of this glen.' : `Welcome back! You have found ${got} of the ${all} things this glen hides.`, 8000, { icon: 'leaf', action: { label: got === all ? 'My finds' : 'What is left?', onClick: () => ui.showCuriosities() } });
+      return;
     }
     ui.toast(isTouch ? 'Drag to look around · pinch to zoom · tap the ✦ sparkles · the bar below takes you places' : 'Drag to look around · scroll to zoom · click the ✦ sparkles · ← → to travel', seen ? 4200 : 7000, { icon: 'sparkle' });
     // a first visit: who made all this? — the name plate is the way to say hello

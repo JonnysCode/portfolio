@@ -96,7 +96,7 @@ export function renderGuidebook(ctx, { show3d = true, onShow, onVisit, linkFor, 
     // only real words (and the miniature's list) are folded away: tags and buttons alone show inline
     const more = words.length ? [...words, miniList, tags, ...extras].filter(Boolean) : miniList ? [miniList] : [];
     const inline = words.length ? [] : [tags, ...extras].filter(Boolean);
-    const thumb = h('div', { class: 'guide__thumb', html: e.images?.length ? '' : sketchFor(e) }, e.images?.length ? h('img', { src: e.images[0].src, alt: e.images[0].alt ?? '', loading: 'lazy' }) : null);
+    const thumb = h('div', { class: 'guide__thumb', html: e.images?.length ? '' : sketchFor(e) }, e.images?.length ? h('img', { src: e.images[0].src, srcset: e.images[0].srcset ?? null, sizes: e.images[0].srcset ? '180px' : null, alt: e.images[0].alt ?? '', loading: 'lazy' }) : null);
     if (!e.images?.length && polaroids?.available(e.id)) livePhoto(thumb, e);
     return h(
       'article',

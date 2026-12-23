@@ -12,6 +12,10 @@
 //
 // Keys: W A S D / arrows, Space hop, B bell, L lap, Enter look closer, Esc off.
 // Touch: a thumb stick on the left, hop and bell on the right.
+// Gamepad: left stick or triggers, A hop, B off, X look closer, Y lap, shoulders bell.
+//
+// A lap is recorded (ghost.js): the next one is raced against it, and its link
+// lets somebody else race it.
 // ─────────────────────────────────────────────────────────────────────────────
 import './ride.css';
 import * as THREE from 'three';
@@ -21,9 +25,11 @@ import { damp } from '../core/rng.js';
 import { h, isTypingTarget } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { ACORNS, TOADSTOOLS, LAP, MEDALS } from './acorns.js';
+import { createGhost, raceLink, recorder, unpack } from './ghost.js';
 import { goldenAcorn, toadstool, hoop, createSparks } from './rideProps.js';
 
 const ACORN_KEY = 'woodland:acorns';
+const GHOST_KEY = 'woodland:ghost';
 const G = 12.5;
 const V_MAX = 6.4;
 const RADIUS = 0.3;
@@ -184,6 +190,7 @@ export function createRide(ctx, { bike: parked, sign, home }) {
   const acornChip = h('button', { class: 'ride-chip glass', type: 'button', title: 'Golden acorns', onclick: () => hint() }, h('span', { html: icon('acorn') }), count);
   const lapText = h('b', {}, 'Lap');
   const lapChip = h('button', { class: 'ride-chip glass', type: 'button', title: 'A lap of the glen (L)', onclick: () => (lap.on ? endLap(false) : startLap()) }, h('span', { html: icon('flag') }), lapText);
+  const split = h('span', { class: 'ride-split', 'aria-hidden': 'true' });
   const offChip = h('button', { class: 'ride-chip glass', type: 'button', title: 'Hop off (Esc)', onclick: () => stop() }, h('span', { html: icon('close') }), 'Hop off');
   const nearText = h('span', { class: 'ride-near__text' }, '');
   const nearChip = h('button', { class: 'ride-near glass', type: 'button', onclick: () => lookCloser() }, touch ? h('span', { class: 'ride-near__key', html: icon('sparkle') }) : h('kbd', {}, '↵'), nearText);
@@ -192,7 +199,7 @@ export function createRide(ctx, { bike: parked, sign, home }) {
   const stickEl = h('div', { class: 'ride-stick glass', 'aria-hidden': 'true' }, knob);
   const hopBtn = h('button', { class: 'ride-btn glass is-hop', type: 'button', 'aria-label': 'Hop', html: icon('arrowUp') });
   const bellBtn = h('button', { class: 'ride-btn glass', type: 'button', 'aria-label': 'Ring the bell', html: icon('bell') });
-  const hud = h('div', { class: `ride-hud${touch ? ' is-touch' : ''}`, hidden: true }, h('div', { class: 'ride-hud__top' }, acornChip, lapChip, offChip), nearChip, touch ? [stickEl, h('div', { class: 'ride-btns' }, bellBtn, hopBtn)] : keysHint);
+  const hud = h('div', { class: `ride-hud${touch ? ' is-touch' : ''}`, hidden: true }, h('div', { class: 'ride-hud__top' }, acornChip, lapChip, offChip), split, nearChip, touch ? [stickEl, h('div', { class: 'ride-btns' }, bellBtn, hopBtn)] : keysHint);
   ui.root.append(hud);
   const down = (el, fn) => el.addEventListener('pointerdown', (e) => {
     e.preventDefault();
@@ -269,6 +276,27 @@ export function createRide(ctx, { bike: parked, sign, home }) {
   }
   const letGo = () => keys.clear();
 
+  // ── a gamepad ─────────────────────────────────────────────────────────────
+  const gp = { fwd: 0, turn: 0, was: [] };
+  const dead = (v) => (Math.abs(v) < 0.16 ? 0 : v);
+  function pad() {
+    gp.fwd = gp.turn = 0;
+    const p = [...(navigator.getGamepads?.() ?? [])].find((q) => q?.connected && q.mapping === 'standard');
+    if (!p) return;
+    const on = (i) => p.buttons[i]?.value ?? 0;
+    const hit = (i) => on(i) > 0.5 && !gp.was[i];
+    if (!S.paused) {
+      gp.fwd = clamp(on(7) - on(6) + on(12) - on(13) - dead(p.axes[1] ?? 0), -1, 1);
+      gp.turn = clamp(dead(p.axes[0] ?? 0) + on(15) - on(14), -1, 1);
+      if (hit(0)) input.hop = true;
+      if (hit(4) || hit(5)) ring();
+      if (hit(2)) lookCloser();
+      if (hit(3)) lap.on ? endLap(false) : startLap();
+      if (hit(1)) setTimeout(stop);
+    } else if (hit(1)) ui.isModalOpen ? ui.closeModal('user') : ui.closePanel();
+    gp.was = p.buttons.map((b) => b.value > 0.5);
+  }
+
   // ── the bell: villagers answer ────────────────────────────────────────────
   let people = null;
   const greeted = new Set();
@@ -314,16 +342,40 @@ export function createRide(ctx, { bike: parked, sign, home }) {
   }
 
   // ── a lap of the glen ─────────────────────────────────────────────────────
-  const lap = { on: false, next: 0, t: 0, count: 0 };
+  const lap = { on: false, next: 0, t: 0, count: 0, tape: null, rival: null };
+  let mine = null; // the visitor's best lap, as a ghost
+  try {
+    mine = unpack(localStorage.getItem(GHOST_KEY));
+  } catch {
+    /* no ghost yet */
+  }
+  let ghost = null;
+  /** Who to race: the lap from a link until it is beaten, then one's own best. */
+  const rival = () => {
+    const guest = ctx.play?.challenge;
+    return guest && !(mine && mine.t < guest.t) ? guest : mine;
+  };
+  function share(code, t) {
+    const url = raceLink(code), text = `I rode a lap of ${ctx.content.profile.name}’s Woodland in ${fmt(t)}. Catch my ghost!`;
+    if (touch && navigator.share) return navigator.share({ title: text, text, url }).catch(() => {});
+    const done = () => ui.toast('Link copied. Whoever opens it races your ghost.', 4200, { icon: 'link' });
+    return navigator.clipboard?.writeText ? navigator.clipboard.writeText(url).then(done, () => ui.toast(url, 9000, { icon: 'link' })) : ui.toast(url, 9000, { icon: 'link' });
+  }
   const fmt = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
   function startLap() {
     lap.on = true;
     lap.next = 0;
     lap.t = 0;
     lap.count = 0;
+    lap.tape = recorder();
+    lap.rival = rival();
+    if (lap.rival) ghost ??= createGhost(ctx, leaner); // (now: later there is a clock running)
+    ghost?.hide();
+    split.classList.remove('is-on');
     for (const o of hoops) o.mesh.visible = true;
     const best = ctx.feats?.best('lap');
-    ui.toast(`Through the flower hoops, in order. The clock starts at the first one${best ? ` (best: ${fmt(best)})` : ''}.`, 5200, { icon: 'flag' });
+    const foe = lap.rival && (lap.rival === mine ? 'Your best lap rides along as a ghost' : 'The ghost from the link rides along');
+    ui.toast(`Through the flower hoops, in order. The clock starts at the first one. ${foe ? `${foe}: ${fmt(lap.rival.t)}.` : best ? `Best: ${fmt(best)}.` : ''}`, 5600, { icon: 'flag' });
     lapText.textContent = '0:00.0';
     lapChip.classList.add('is-on');
   }
@@ -331,22 +383,38 @@ export function createRide(ctx, { bike: parked, sign, home }) {
     lap.on = false;
     for (const o of hoops) o.mesh.visible = false;
     lapChip.classList.remove('is-on');
+    if (!done) ghost?.hide();
     const t = lap.t;
     if (done) {
       const medal = MEDALS.find((m) => t <= m.s);
       const r = ctx.feats?.record('lap', Math.round(t * 10) / 10, (a, b) => a < b);
       play('fanfare');
       burst(S.x, S.y + 1.2, S.z, ['#ffe08a', '#c9563d', '#bff3df'], 40, 3.4);
-      ui.toast(`${fmt(t)}${medal ? ` — ${medal.name}!` : ''}${r?.isBest ? ' A new best.' : ` Best so far: ${fmt(r?.best ?? t)}.`}`, 6500, { icon: 'flag', cls: 'is-gold' });
+      const code = lap.tape.pack(t), foe = lap.rival;
+      const word = foe && foe !== mine ? (t < foe.t ? ' You beat the ghost from the link!' : ` The ghost was ${(t - foe.t).toFixed(1)} s ahead.`) : r?.isBest ? ' A new best.' : ` Best so far: ${fmt(r?.best ?? t)}.`;
+      ui.toast(`${fmt(t)}${medal ? ` — ${medal.name}!` : ''}${word}`, code ? 11000 : 6500, { icon: 'flag', cls: 'is-gold', action: code && { label: 'Challenge a friend', onClick: () => share(code, t) } });
       ctx.feats?.award('lap', { delay: 1600 });
+      if (foe && t < foe.t) ctx.feats?.award('ghost', { delay: 2600 });
+      const me = (!mine || t < mine.t) && unpack(code);
+      if (me) {
+        mine = me;
+        try {
+          localStorage.setItem(GHOST_KEY, code);
+        } catch {
+          /* private mode: kept for this visit */
+        }
+      }
     }
     const best = ctx.feats?.best('lap');
     lapText.textContent = best ? fmt(best) : 'Lap';
   }
   function updateLap(dt, t) {
     if (!lap.on) return;
-    if (lap.count > 0) lap.t += dt;
-    if (lap.count > 0) lapText.textContent = fmt(lap.t);
+    if (lap.count > 0) {
+      lap.t += dt;
+      lapText.textContent = fmt(lap.t);
+      lap.tape.add(lap.t, S.x, S.y, S.z, S.yaw);
+    }
     hoops.forEach((o, i) => {
       const next = i === lap.next;
       const want = next ? 1.12 + 0.05 * Math.sin(t * 6) : 0.86;
@@ -357,6 +425,16 @@ export function createRide(ctx, { bike: parked, sign, home }) {
     if (Math.hypot(g.x - S.x, g.z - S.z) < 1.35 && Math.abs(S.y - g.y) < 2.4) {
       play('note', { midi: 72 + [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24][Math.min(10, lap.count)], decay: 0.5 });
       burst(g.x, g.y + 1, g.z, ['#ffe08a', '#fff8e6'], 14, 2.2);
+      if (lap.count === 0) {
+        lap.tape.add(0, S.x, S.y, S.z, S.yaw);
+        if (lap.rival) ghost.show(lap.rival === mine ? '#b9e4ff' : '#ffd98a');
+      } else if (lap.rival) {
+        const d = lap.t - lap.rival.splits[lap.count];
+        split.textContent = `${d < 0 ? '−' : '+'}${Math.abs(d).toFixed(1)}`;
+        split.className = `ride-split is-${d < 0 ? 'ahead' : 'behind'}`;
+        void split.offsetWidth;
+        split.classList.add('is-on');
+      }
       lap.count++;
       if (lap.count > LAP.length) return endLap(true);
       lap.next = lap.count % LAP.length;
@@ -442,8 +520,9 @@ export function createRide(ctx, { bike: parked, sign, home }) {
 
   // ── the ride itself ───────────────────────────────────────────────────────
   function step(dt) {
-    const fwd = clamp((keys.has('up') ? 1 : 0) - (keys.has('down') ? 1 : 0) - stick.y, -1, 1);
-    const turn = clamp((keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0) + stick.x * Math.abs(stick.x) * 1.1, -1, 1);
+    pad();
+    const fwd = clamp((keys.has('up') ? 1 : 0) - (keys.has('down') ? 1 : 0) - stick.y + gp.fwd, -1, 1);
+    const turn = clamp((keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0) + stick.x * Math.abs(stick.x) * 1.1 + gp.turn, -1, 1);
     const grounded = S.air <= 0;
     S.idle = fwd || turn || S.air ? 0 : S.idle + dt;
 
@@ -695,6 +774,7 @@ export function createRide(ctx, { bike: parked, sign, home }) {
 
   // ── the loop (before the camera rig, order 80) ────────────────────────────
   let clock = 0;
+  let homeT = 0; // (the ghost finishes its lap after the rider has)
   engine.addUpdate((dt, t) => {
     const show = S.active;
     for (const a of acorns) {
@@ -733,6 +813,7 @@ export function createRide(ctx, { bike: parked, sign, home }) {
       }
     }
     if (S.paused) {
+      pad();
       if (ui.isModalOpen && !ui.isPanelOpen) rig.setOverride(camera.position, camAt, foc);
       return;
     }
@@ -744,6 +825,8 @@ export function createRide(ctx, { bike: parked, sign, home }) {
       left -= s;
     }
     updateLap(dt, t);
+    if (ghost?.group.visible) ghost.place(lap.rival, lap.on ? lap.t : (homeT += dt), S);
+    if (lap.on) homeT = lap.t;
     pose();
     S.blend = Math.min(1, S.blend + dt / (reduced ? 0.01 : 1.3));
     placeCamera(dt);
@@ -844,6 +927,9 @@ export function createRide(ctx, { bike: parked, sign, home }) {
     found,
     lap,
     startLap,
+    get ghost() {
+      return ghost;
+    },
     floorAt: (x, z, y = 99) => ({ ...floorAt(x, z, y) }),
     blockers: near,
     teleport(x, z, yaw = S.yaw) {

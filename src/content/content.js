@@ -6,7 +6,8 @@
 // by id, so you can freely rewrite titles, text, years, tags, images and links
 // without touching any three.js code.
 //
-// Images: drop files into /public/images/ and reference them as
+// Photos: drop them into /photos/<entry id>/ and they appear by themselves
+// (photos/README.md). Other images: put files into /public/images/ and list them as
 //   images: [{ src: 'images/dining-table-1.jpg', alt: 'Walnut dining table' }]
 // Entries without images get a hand-drawn placeholder card.
 //
@@ -418,4 +419,9 @@ export function getEntry(id) {
   return e ? { id, ...e } : null;
 }
 
-export default { profile, areas, entries, entriesForArea, getEntry };
+/** The owner's photos (photos/<id>/, see scripts/photos.js), after an entry's own `images`. */
+export function attachPhotos(map) {
+  for (const [id, list] of Object.entries(map)) if (entries[id]) entries[id].images = [...(entries[id].images ?? []).filter((i) => !i.photo), ...list];
+}
+
+export default { profile, areas, entries, entriesForArea, getEntry, attachPhotos };

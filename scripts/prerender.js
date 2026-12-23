@@ -8,6 +8,7 @@
 import content from '../src/content/content.js';
 import { presentEntry, isDraft, reachOut } from '../src/ui/draft.js';
 import { SPOTS } from '../src/world/layout.js';
+import { album } from './photos.js';
 
 /** Where the site lives (canonical address, link previews). Change it here if it moves. */
 export const SITE = 'https://jonnyscode.github.io/portfolio/';
@@ -26,6 +27,7 @@ function entryHtml(e) {
     text(p.subtitle) && `<p class="sub">${esc(p.subtitle)}${p.year && !p.yearDraft ? ` · ${esc(p.year)}` : ''}</p>`,
     body.length ? body.join('') : `<p>${esc(e.summary)}</p>`,
     facts.length && `<dl>${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`,
+    ...(e.images ?? []).map((i) => `<img src="${esc(i.src)}"${i.srcset ? ` srcset="${esc(i.srcset)}" sizes="(max-width: 680px) 100vw, 624px" width="${i.width}" height="${i.height}"` : ''} alt="${esc(i.alt || e.title)}" loading="lazy">`),
     e.links?.length && `<p>${e.links.map(link).join(' · ')}</p>`,
     '</article>',
   ].filter(Boolean).join('\n');
@@ -74,11 +76,13 @@ export function prerender() {
     name: 'woodland-prerender',
     transformIndexHtml: {
       order: 'pre',
-      handler: (html) =>
-        html
+      handler: async (html) => {
+        content.attachPhotos((await album(() => {})).map);
+        return html
           .replace('<!-- guidebook -->', guidebookHtml)
           .replace('<!-- structured data -->', () => `<script type="application/ld+json">${JSON.stringify(structuredData()).replace(/</g, '\\u003c')}</script>`)
-          .replaceAll('%SITE%', SITE),
+          .replaceAll('%SITE%', SITE);
+      },
     },
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n` });
