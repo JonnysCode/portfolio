@@ -63,6 +63,7 @@ if (!url) {
 // --khr: let ANGLE compile & link in parallel and expose KHR_parallel_shader_compile (the path
 // real Chrome takes on most GPUs; headless SwiftShader does not offer it by default)
 const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || undefined, // (a preinstalled browser, e.g. in a sandbox)
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl', ...(opt('khr', false) ? ['--enable-angle-features=enableParallelCompileAndLink'] : [])],
 });
 const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });

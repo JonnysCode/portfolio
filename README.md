@@ -9,7 +9,7 @@ texture files). Every corner of the glen is one of my passions:
 
 | | Spot | What's there |
 |---|---|---|
-| 🪚 | **Schreinerei** | a woodworking shop in the roots of the Great Oak: my Schreiner EFZ, the dining table, the record player (click it!) … |
+| 🪚 | **Schreinerei** | a woodworking shop in the roots of the Great Oak: my Schreiner EFZ, a table from [Zinke](https://zinke.app) that comes apart into its joints, the record player (click it!) … |
 | 💻 | **Code Loft** | a treehouse halfway up the oak — software projects, including this one |
 | 🍄 | **Jonny's Cottage** | about me & contact (the mailbox by the gate) |
 | 🛋️ | **Wohnatelier** | a mushroom house opened like a dollhouse: interior design |
@@ -17,9 +17,20 @@ texture files). Every corner of the glen is one of my passions:
 
 Glide between spots with the spot bar (or ← → / 1–6), drag to look around,
 scroll to zoom, and click whatever looks interesting. Press **N** for night:
-moonbeams, fireflies, a glow-worm canopy and glowing mushrooms. Ten secrets
-hide in the glen (three only come out after dark). Prefer reading? The 📖
-guidebook lists everything on one page, and the 🗺 map jumps anywhere.
+moonbeams, fireflies, a glow-worm canopy and glowing mushrooms. Prefer reading?
+The 📖 guidebook lists everything on one page, and the 🗺 map jumps anywhere.
+
+### Things to do
+
+* 🚲 **Ride the loaner bike** (R): twelve golden acorns, springy toadstools, a
+  lap against the clock, a bell the villagers answer to.
+* 🪚 **Cut a dovetail** on the chopping block, by hand and by eye.
+* 🍄 **Play the fairy ring**, 🪨 **skip stones** off the jetty, 📮 send a
+  **postcard** (P) from wherever you stand, 💻 log in to the loft's **terminal** (T).
+* ❄️ **Shake the snow globe**, and it is winter. (It also snows by itself from
+  20 December to 6 January.)
+* 🔎 Eleven secrets and fifteen feats, some only after dark. The **cabinet of
+  curiosities** (C) keeps count and gives riddles, not answers.
 
 Under the hood: a sculpted Great Oak, GPU-baked painterly textures (bark,
 moss, stone, wood grain…), instanced forests of giants, ferns and mushroom
@@ -46,6 +57,10 @@ the glen; without an email the contact page leads with your strongest link
 Every place and page has a deep link: `#woodworking`, `#woodworking/dining-table`,
 `#guidebook` — handy for sharing a single piece.
 
+The same content is written as plain HTML into `index.html` at build time
+([`scripts/prerender.js`](scripts/prerender.js)) for search engines and visitors
+without JavaScript; the site's address for link previews is set there too.
+
 Photos: put them in `public/images/` and add them to an entry:
 
 ```js
@@ -62,7 +77,7 @@ npm run preview    # serve the build
 ```
 
 Handy URL flags: `?night=1` (start at night), `?q=low|medium|high` (quality
-tier), `?debug`, `?only=oak,terrain` (build only some modules). In the browser
+tier), `?snow=0|1` (winter off / on), `?debug`, `?only=oak,terrain` (build only some modules). In the browser
 console, `__woodland.debug` has helpers such as `goTo('woodworking')`,
 `view('bikes-close')` and `stats()`.
 

@@ -80,7 +80,7 @@ function visit(stem) {
 const server = await createServer({ root, logLevel: 'error', server: { port: 0, host: '127.0.0.1', hmr: false, watch: null } });
 await server.listen();
 const base = `http://127.0.0.1:${server.httpServer.address().port}`;
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const page = await browser.newPage();
 const problems = [];
 page.on('pageerror', (e) => problems.push(`[pageerror] ${e.message}`));

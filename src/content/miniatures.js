@@ -153,6 +153,15 @@ export const miniatures = {
       'A phone on a mini tripod pointed at the mat, its red recording light blinking',
     ],
   },
+  zinke: {
+    glance: ['a side table that comes apart along its joints', 'a dovetailed drawer'],
+    lines: [
+      'A side table with a drawer, 550 mm high — it stands in front of the Schreinerei and, small, over a brass ring on the Code Loft’s deck',
+      'Tenons on every apron and rail, mortises in the legs, and draw-bore pegs driven in from outside',
+      'A drawer with through dovetails: three tails on each side, the pins on the walnut front',
+      'Dashed lines that show where every part belongs',
+    ],
+  },
   'project-backend': {
     glance: ['a hollow-log server with blinking LEDs', 'a pinwheel fan'],
     lines: [

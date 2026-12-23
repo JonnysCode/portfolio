@@ -1424,13 +1424,19 @@ export default async function build(ctx) {
       ctx.lights?.addPoint?.(new THREE.Vector3(c.x, c.y + 0.7, c.z), { color: '#7ce8c0', day: 0, night: 1.7, distance: 4.2, decay: 2 });
       // (a Vector3 gets its bubble 1.6 above the point: this one floats just over the caps)
       const speechAt = c.clone().add(new THREE.Vector3(0, -1.0, 0));
+      let ringAsked = 0;
       ctx.interactions?.add(fairyRing, {
         kind: 'secret',
         label: 'A fairy ring',
         area: 'glen',
         approach: false,
         focus: { distance: 3.2, height: 0.3 },
-        onActivate: () => ctx.ui?.speech?.('A fairy ring! Step inside and make a wish…', speechAt),
+        // (ask twice: the second time it sings — src/play/melody.js)
+        onActivate: () => {
+          ringAsked++;
+          if (ringAsked > 1 && ctx.play?.open) ctx.play.open('melody');
+          else ctx.ui?.speech?.('A fairy ring! Something hums in here. Ask again…', speechAt);
+        },
       });
       ringInfo = { x: c.x, y: c.y, z: c.z, r: ring.radius };
       stats.fairyRing = [+c.x.toFixed(2), +c.z.toFixed(2)];

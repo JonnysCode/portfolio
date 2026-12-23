@@ -61,7 +61,7 @@ const C = {
   LL_X: 15, LL_Z: 16, LR_X: 17, LR_Z: 18, BREATH: 19, ROOT_F: 20, SQUASH: 21,
 };
 const NCH = 22;
-const ACTIONS = ['idle', 'walk', 'run', 'wave', 'work', 'sit', 'ride', 'talk', 'cheer'];
+const ACTIONS = ['idle', 'walk', 'run', 'wave', 'work', 'sit', 'ride', 'cycle', 'talk', 'cheer'];
 
 // ── geometry helpers ─────────────────────────────────────────────────────────
 const _n = new THREE.Vector3();
@@ -867,6 +867,7 @@ export function makePerson(opts = {}) {
   let lookT = rng.range(0.5, 3);
   let lookYaw = 0, lookPitch = 0, lookYawTarget = 0, lookPitchTarget = 0;
   let lookTarget = null;
+  let cyclePhase = 0, cycleStand = 0;
   const tmpV = new THREE.Vector3();
 
   function evalPose(name, out) {
@@ -975,6 +976,24 @@ export function makePerson(opts = {}) {
         out[C.TORSO_X] = 0.06;
         out[C.HEAD_Y] = lookYaw * 0.7;
         out[C.HEAD_X] = lookPitch - 0.05;
+        break;
+      }
+      case 'cycle': {
+        // on a bike: hands on the bars, legs round and round (setPhase drives them)
+        const s = Math.sin(cyclePhase), up = cycleStand;
+        out[C.ROOT_Y] = -HIP_Y + up * 0.09;
+        out[C.LL_X] = -0.72 - s * 0.46 * (1 - up);
+        out[C.LR_X] = -0.72 + s * 0.46 * (1 - up);
+        out[C.LL_Z] = 0.14;
+        out[C.LR_Z] = -0.14;
+        out[C.AL_X] = -1.22 + up * 0.2;
+        out[C.AR_X] = -1.22 + up * 0.2;
+        out[C.AL_Z] = -0.06;
+        out[C.AR_Z] = 0.06;
+        out[C.TORSO_X] = 0.34 - up * 0.12;
+        out[C.TORSO_Z] = s * 0.025;
+        out[C.HEAD_X] = -0.3 + lookPitch * 0.4;
+        out[C.HEAD_Y] = lookYaw * 0.5;
         break;
       }
       case 'talk': {
@@ -1099,6 +1118,11 @@ export function makePerson(opts = {}) {
     setSpeed(v) {
       speed = Math.max(0, v || 0);
       speedSet = true;
+    },
+    /** Cranks of the 'cycle' action: angle (radians), standing on the pedals 0..1. */
+    setPhase(p, stand = 0) {
+      cyclePhase = p;
+      cycleStand += (stand - cycleStand) * 0.25;
     },
     setHolding,
     /** Make the head follow a world-space point (null = look around on its own). */

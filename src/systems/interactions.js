@@ -740,7 +740,14 @@ export function createInteractions(ctx) {
       const isSecret = h.kind === 'secret';
       const isVisited = h.entryId ? visited.has(h.entryId) : false;
       if (!h.enabled) want = 0;
-      else if (isSecret) {
+      else if (api.near) {
+        // on the bike: only what is close to the rider shows itself
+        h.object.getWorldPosition(wp);
+        const far = Math.hypot(wp.x - api.near.x, wp.z - api.near.z);
+        want = !isSecret && h.entryId && !panelOpen && far < 9 && isLive(h) ? 1 : 0;
+        targetSize = isVisited ? 0.55 : 0.9;
+        k = isVisited ? K_LEAF : K_SPARKLE;
+      } else if (isSecret) {
         // secrets never advertise themselves: a pale sparkle only while hovered
         want = h === hovered || t < (h.__sparkUntil ?? 0) ? 1 : 0;
         targetSize = 0.8;
@@ -1029,6 +1036,8 @@ export function createInteractions(ctx) {
 
   const api = {
     hotspots,
+    /** { x, z } while riding: markers show around this point instead of per spot (null otherwise). */
+    near: null,
     gestures,
     get hovered() {
       return hovered;
@@ -1149,9 +1158,10 @@ export function createInteractions(ctx) {
       }
       return out;
     },
-    /** The first hotspot that opens an entry. */
-    findByEntry(entryId) {
-      return hotspots.find((h) => h.entryId === entryId && h.enabled) ?? null;
+    /** The first hotspot that opens an entry (the one at `area` when a piece stands in several places). */
+    findByEntry(entryId, area = null) {
+      const all = hotspots.filter((h) => h.entryId === entryId && h.enabled);
+      return (area && all.find((h) => h.area === area)) ?? all[0] ?? null;
     },
     /** Screen position (client px) of a hotspot's marker anchor. */
     screenPosition(h, out = {}) {

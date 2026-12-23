@@ -26,7 +26,7 @@ const base = opt('url', null);
 const server = base ? null : await createServer({ root, logLevel: 'error', server: { port: 0, host: '127.0.0.1', hmr: false, watch: null } });
 await server?.listen();
 const url = `${base ?? `http://127.0.0.1:${server.httpServer.address().port}/`}?q=low&${opt('params', '')}`;
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
 const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: touch, isMobile: touch });
 const problems = [];
 page.on('pageerror', (e) => problems.push(`[pageerror] ${e.stack || e.message}`));

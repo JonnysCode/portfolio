@@ -207,9 +207,150 @@ export function createSfx(ac, { out, reverb }) {
     },
   };
 
-  return function play(name, { delay = 0 } = {}) {
+  // ── the playful things (src/play, src/scene/zinke.js) ─────────────────────
+  Object.assign(SOUNDS, {
+    // two pieces of wood meeting: a joint seating, a stone on a plank
+    knock(t, { pitch = 1, gain: k = 1 } = {}) {
+      for (const [f, p, d] of [[310, 0.2, 0.09], [742, 0.09, 0.05], [1480, 0.035, 0.03]]) {
+        const g = gain(0);
+        envelope(g.gain, t, { peak: p * k, attack: 0.001, decay: d });
+        const o = osc('sine', f * pitch, t, g);
+        o.frequency.exponentialRampToValueAtTime(f * pitch * 0.8, t + d);
+        o.stop(t + d + 0.05);
+      }
+      const g = gain(0);
+      envelope(g.gain, t, { peak: 0.09 * k, attack: 0.001, decay: 0.03 });
+      const bp = ac.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1900;
+      bp.Q.value = 1.4;
+      bp.connect(g);
+      noise(t, 0.04, bp);
+    },
+    // one pull of a dovetail saw
+    saw(t, { dur = 0.16, gain: k = 1 } = {}) {
+      const g = gain(0);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.11 * k, t + dur * 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      const bp = ac.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = 1.8;
+      bp.frequency.setValueAtTime(2100, t);
+      bp.frequency.linearRampToValueAtTime(3100, t + dur);
+      bp.connect(g);
+      noise(t, dur + 0.05, bp);
+    },
+    // the bicycle bell: ding-a-ding
+    bikebell(t) {
+      for (const at of [0, 0.085, 0.17, 0.42, 0.505]) {
+        bell(t + at, 2349, { peak: 0.07, decay: 0.7, send: 0.25 });
+        bell(t + at, 3136, { peak: 0.03, decay: 0.45, send: 0.2 });
+      }
+    },
+    // a mushroom cap underfoot
+    boing(t, { pitch = 1 } = {}) {
+      const g = gain(0);
+      envelope(g.gain, t, { peak: 0.16, attack: 0.004, decay: 0.42 });
+      const o = osc('sine', 150 * pitch, t, g);
+      o.frequency.exponentialRampToValueAtTime(420 * pitch, t + 0.12);
+      o.frequency.exponentialRampToValueAtTime(250 * pitch, t + 0.4);
+      const lfo = osc('sine', 19, t, gain(26, o.frequency));
+      o.stop(t + 0.5);
+      lfo.stop(t + 0.5);
+    },
+    // a stone (or a wheel) meeting water
+    splash(t, { size = 1 } = {}) {
+      const g = gain(0);
+      envelope(g.gain, t, { peak: 0.13 * size, attack: 0.004, decay: 0.12 + 0.24 * size });
+      const bp = ac.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = 0.8;
+      bp.frequency.setValueAtTime(2600, t);
+      bp.frequency.exponentialRampToValueAtTime(700, t + 0.3);
+      bp.connect(g);
+      noise(t, 0.2 + 0.3 * size, bp, 'pink');
+      const g2 = gain(0);
+      envelope(g2.gain, t + 0.02, { peak: 0.09 * size, attack: 0.004, decay: 0.11 });
+      const o = osc('sine', 340, t + 0.02, g2);
+      o.frequency.exponentialRampToValueAtTime(900, t + 0.12);
+      o.stop(t + 0.2);
+    },
+    // one plate of the mushroom organ / a found acorn: a wooden bell at a MIDI note
+    note(t, { midi: n = 72, peak = 0.11, decay = 1.1 } = {}) {
+      bell(t, midi(n), { peak, decay, send: 0.5 });
+      const g = gain(0);
+      envelope(g.gain, t, { peak: peak * 0.6, attack: 0.002, decay: 0.12 });
+      const o = osc('triangle', midi(n + 12), t, g);
+      o.stop(t + 0.2);
+    },
+    acorn(t, { n = 0 } = {}) {
+      const scale = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96, 98];
+      bell(t, midi(scale[n % 12]), { peak: 0.09, decay: 0.7, send: 0.5 });
+      bell(t + 0.07, midi(scale[n % 12] + 7), { peak: 0.07, decay: 1.1, send: 0.6 });
+    },
+    wrong(t) {
+      [58, 52].forEach((n, i) => {
+        const g = gain(0);
+        envelope(g.gain, t + i * 0.13, { peak: 0.08, attack: 0.005, decay: 0.24 });
+        const o = osc('triangle', midi(n), t + i * 0.13, g);
+        o.stop(t + i * 0.13 + 0.3);
+      });
+    },
+    // fanfare for the big finishes
+    fanfare(t) {
+      [[72, 0], [72, 0.13], [72, 0.26], [76, 0.39], [79, 0.62], [76, 0.8], [84, 0.98]].forEach(([n, at], i) => {
+        bell(t + at, midi(n), { peak: 0.075, decay: i === 6 ? 2.4 : 0.6, send: 0.6 });
+        bell(t + at, midi(n - 12), { peak: 0.04, decay: i === 6 ? 2 : 0.5, send: 0.4 });
+      });
+      [60, 67, 76].forEach((n) => bell(t + 0.98, midi(n), { peak: 0.05, decay: 2.6, send: 0.7 }));
+    },
+    // a firework far above the crown: a soft thump, then crackle
+    firework(t) {
+      const g = gain(0);
+      envelope(g.gain, t, { peak: 0.2, attack: 0.004, decay: 0.55 });
+      const lp = ac.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(900, t);
+      lp.frequency.exponentialRampToValueAtTime(110, t + 0.5);
+      lp.connect(g);
+      g.connect(gain(0.6, wet));
+      noise(t, 0.6, lp, 'brown');
+      for (let i = 0; i < 9; i++) {
+        const t0 = t + 0.25 + Math.random() * 0.7;
+        const c = gain(0);
+        envelope(c.gain, t0, { peak: 0.02, attack: 0.001, decay: 0.03 });
+        const hp = ac.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 3000;
+        hp.connect(c);
+        noise(t0, 0.04, hp);
+      }
+    },
+    // the snow globe turned over: a glassy shimmer going up (or down again)
+    globe(t, { down = false } = {}) {
+      const n = [79, 83, 86, 91, 95, 98];
+      (down ? n.reverse() : n).forEach((m, i) => bell(t + i * 0.09, midi(m), { peak: 0.035, decay: 1.5, send: 0.9 }));
+    },
+    // the camera of the photo mode
+    shutter(t) {
+      for (const at of [0, 0.09]) {
+        const g = gain(0);
+        envelope(g.gain, t + at, { peak: 0.2, attack: 0.001, decay: 0.035 });
+        const bp = ac.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = at ? 1500 : 2600;
+        bp.Q.value = 1.2;
+        bp.connect(g);
+        noise(t + at, 0.05, bp);
+      }
+    },
+  });
+
+  /** play(name, { delay, …the sound's own options }) */
+  return function play(name, { delay = 0, ...opts } = {}) {
     const fn = SOUNDS[name];
     if (!fn) return;
-    fn(ac.currentTime + 0.01 + delay);
+    fn(ac.currentTime + 0.01 + delay, opts);
   };
 }

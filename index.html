@@ -5,53 +5,66 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#141d17" />
     <meta name="color-scheme" content="light" />
-    <title>Jonny's Woodland</title>
+    <title>Jonny's Woodland · Jonathan Gruss, software engineer & cabinetmaker</title>
     <meta
       name="description"
-      content="A tiny enchanted forest glen to explore: woodworking (cabinetmaker by trade), bike building, interior design and software engineering by Jonny — every mushroom and plank made in code."
+      content="A tiny enchanted forest you can explore, ride a bike through and find secrets in: the portfolio of Jonathan Gruss, software engineer, maker of Zinke and trained cabinetmaker."
     />
+    <link rel="canonical" href="%SITE%" />
+    <meta property="og:url" content="%SITE%" />
+    <meta property="og:site_name" content="Jonny's Woodland" />
     <meta property="og:title" content="Jonny's Woodland" />
     <meta
       property="og:description"
-      content="Wander a miniature fantasy glen under a giant oak: a cabinetmaker's workshop in its roots, a code loft in its branches, mushroom houses, a bike workshop by the stream."
+      content="Wander a miniature forest glen under a giant oak: a cabinetmaker's workshop in its roots, a code loft in its branches, mushroom houses, and a bike to ride through it all."
     />
     <meta property="og:type" content="website" />
     <!-- link previews (LinkedIn, Slack, Messenger …): a golden-hour view of the glen, 1200 × 630
-         (public/og.jpg). Scrapers want an absolute URL: this is the GitHub Pages address of
-         JonnysCode/portfolio (a custom domain redirects from it) — change it if the site moves. -->
-    <meta property="og:image" content="https://jonnyscode.github.io/portfolio/og.jpg" />
+         (public/og.jpg). Scrapers want an absolute URL: %SITE% is set in scripts/prerender.js. -->
+    <meta property="og:image" content="%SITE%og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="A tiny enchanted forest glen under a giant oak: a workshop in its roots, red mushroom houses and a stream" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://jonnyscode.github.io/portfolio/og.jpg" />
+    <meta name="twitter:image" content="%SITE%og.jpg" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="./icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./site.webmanifest" />
     <!-- the loading screen's title face (Fraunces): fetched alongside the app, not after its CSS -->
     <link rel="preload" as="font" type="font/woff2" crossorigin href="./node_modules/@fontsource-variable/fraunces/files/fraunces-latin-soft-normal.woff2" />
+    <!-- structured data -->
+    <!-- the plain guidebook below is for everyone the forest cannot greet: it steps aside as
+         soon as a script runs, and comes back should the app not even load (an old browser, a lost connection) -->
+    <script>
+      document.documentElement.classList.add('has-js');
+      window.__noForest = function () { document.documentElement.classList.remove('has-js'); };
+      addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') window.__noForest(); }, true);
+    </script>
+    <script nomodule>window.__noForest();</script>
     <style>
       /* shown before the app's CSS arrives (and without JavaScript) */
       html, body { margin: 0; height: 100%; background: #141d17; }
-      .noscript { max-width: 560px; margin: 12vh auto; padding: 32px 36px; color: #3a2a1c; background: #f4e9cf; border-radius: 4px; font: 16px/1.55 system-ui, sans-serif; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); }
-      .noscript h1 { margin: 0 0 4px; font-size: 34px; }
-      .noscript a { color: #a83c29; }
+      .has-js #guide-static { display: none; }
+      html:not(.has-js), html:not(.has-js) body { height: auto; overflow: auto; }
+      html:not(.has-js) #world, html:not(.has-js) #ui { display: none; }
+      #guide-static { max-width: 680px; margin: 0 auto; padding: 48px 28px 64px; color: #3a2a1c; background: #f4e9cf; font: 17px/1.6 Georgia, serif; }
+      #guide-static h1 { margin: 0; font-size: 42px; line-height: 1.1; }
+      #guide-static h2 { margin: 48px 0 8px; padding-top: 28px; border-top: 1px solid rgba(90, 60, 25, 0.3); font-size: 29px; }
+      #guide-static h3 { margin: 32px 0 2px; font-size: 21px; }
+      #guide-static p { margin: 8px 0; }
+      #guide-static .sub { color: #6b5137; font-style: italic; }
+      #guide-static a { color: #a83c29; }
+      #guide-static dl { margin: 10px 0; }
+      #guide-static dl div { display: flex; gap: 12px; }
+      #guide-static dt { min-width: 110px; font-weight: bold; }
+      #guide-static dd { margin: 0; }
     </style>
   </head>
   <body>
     <canvas id="world" aria-label="Interactive 3D woodland village" tabindex="0"></canvas>
     <div id="ui"></div>
-    <noscript>
-      <div class="noscript">
-        <h1>Jonny's Woodland</h1>
-        <p><strong>Software Engineer @ ipt · Co-founder of Via Communa · Cabinetmaker</strong></p>
-        <p>
-          This portfolio is a little enchanted forest glen built in 3D, so it needs JavaScript: a cabinetmaker's
-          workshop in the roots of a giant oak, a code loft in its branches, mushroom houses and a bike workshop by the stream.
-        </p>
-        <p>
-          Until then, you can find me on <a href="https://github.com/JonnysCode">GitHub</a>.
-        </p>
-      </div>
-    </noscript>
+    <!-- guidebook -->
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

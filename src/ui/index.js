@@ -22,7 +22,8 @@
 //   ui.showPrompt / hidePrompt / showRideHUD / hideRideHUD   (legacy no-ops)
 //   ui.followLink('#spot/entryId')  ui.swipeTravelled(fromId, toId)  (undo toast)
 // Keyboard: ←/→ previous/next spot (or page while a journal page is open),
-// 1–6 jump to a spot, G guidebook, M map, N day/night, H help, Esc closes.
+// 1–6 jump to a spot, G guidebook, M map, N day/night, H help, Esc closes;
+// C cabinet of curiosities, and from src/play/: R ride, P postcard, T terminal.
 // Deep links & history: #spot, #spot/entryId (and #guidebook); every place, page
 // and book pushes a history entry, so Back (Android's gesture too) closes the
 // open page / book or glides back to the previous place. A link on load skips
@@ -115,10 +116,11 @@ export function createUI(ctx) {
     ctx.env.toggle();
     ctx.audio?.play?.('click');
   });
+  const rideBtn = btn('bikes', 'Ride the bike (R)', () => ctx.play?.ride?.());
   const soundBtn = btn('soundOff', 'Sound on', () => toggleSound(), { 'aria-pressed': 'false' });
   const secretsTag = h(
     'button',
-    { class: 'secrets-tag', type: 'button', 'aria-live': 'polite', title: 'Little secrets hide in the glen', onclick: () => ui.toast(foundAllByDay() ? 'You found every daytime secret. Some things only show themselves after dark — press N or tap the moon.' : isTouch ? 'Some things in the glen have no sparkle at all. Tap anything that looks curious…' : 'Some things in the glen have no sparkle at all. Look closely — hover around…', 5200, { icon: 'sparkle' }) },
+    { class: 'secrets-tag', type: 'button', 'aria-live': 'polite', title: 'Cabinet of curiosities (C)', onclick: () => ui.showCuriosities() },
     h('span', { html: icon('sparkle') }),
     h('span', { class: 'secrets-tag__n' }, '0/0'),
     h('span', { class: 'secrets-tag__label' }, 'secrets'),
@@ -130,7 +132,7 @@ export function createUI(ctx) {
     h(
       'div',
       { class: 'hud__right' },
-      h('nav', { class: 'hud-actions', 'aria-label': 'Tools' }, btn('book', 'Guidebook — everything at a glance (G)', () => ui.showGuidebook()), btn('map', 'Map of the glen (M)', () => ui.showMap()), nightBtn, soundBtn, btn('help', 'How to explore (H)', () => ui.showHelp())),
+      h('nav', { class: 'hud-actions', 'aria-label': 'Tools' }, btn('book', 'Guidebook — everything at a glance (G)', () => ui.showGuidebook()), btn('map', 'Map of the glen (M)', () => ui.showMap(), { 'data-btn': 'map' }), rideBtn, nightBtn, soundBtn, btn('help', 'How to explore (H)', () => ui.showHelp())),
       secretsTag,
     ),
   );
@@ -406,8 +408,11 @@ export function createUI(ctx) {
   let modalRelease = null;
   let modalLastFocus = null;
   let modalKind = null;
-  function openModal(kind, children, { wide = false } = {}) {
+  let modalOnClose = null;
+  function openModal(kind, children, { wide = false, onClose = null } = {}) {
     if (!modal.hidden && modalKind === kind) return;
+    modalOnClose?.(); // (one card follows another)
+    modalOnClose = onClose;
     if (modal.hidden) modalLastFocus = document.activeElement;
     modalKind = kind;
     modalCard.className = `modal__card is-${kind}${wide ? ' is-wide' : ''}`;
@@ -431,6 +436,8 @@ export function createUI(ctx) {
     if (modal.hidden || root.classList.contains('is-fallback')) return;
     modal.hidden = true;
     modalKind = null;
+    modalOnClose?.();
+    modalOnClose = null;
     ui.isModalOpen = false;
     root.classList.remove('has-modal');
     modalRelease?.();
@@ -463,11 +470,11 @@ export function createUI(ctx) {
     if (!raw) return null;
     const [a, b] = raw.split('/');
     if (a === 'guidebook' || a === 'guide') return { spot: 'glen', entry: null, modal: 'guide' };
-    const entryState = (id) => {
+    const entryState = (id, at = null) => {
       const e = content.getEntry?.(id);
-      return e ? { spot: SPOT_FOR_AREA[e.area] ?? 'glen', entry: id, modal: null } : null;
+      return e ? { spot: (e.alsoIn?.includes(at) ? at : SPOT_FOR_AREA[e.area]) ?? 'glen', entry: id, modal: null } : null;
     };
-    if (SPOT_BY_ID[a]) return (b && entryState(b)) || { spot: a, entry: null, modal: null };
+    if (SPOT_BY_ID[a]) return (b && entryState(b, a)) || { spot: a, entry: null, modal: null };
     return entryState(a);
   }
   function hashFor(st) {
@@ -555,6 +562,8 @@ export function createUI(ctx) {
       if (st.modal && !ui.isModalOpen) {
         if (st.modal === 'map') ui.showMap();
         else if (st.modal === 'help') ui.showHelp();
+        else if (st.modal === 'curiosities') ui.showCuriosities();
+        else if (st.modal !== 'guide') ctx.play?.open?.(st.modal);
         else ui.showGuidebook();
       }
     } finally {
@@ -753,6 +762,8 @@ export function createUI(ctx) {
     if (lk === 'g') ui.showGuidebook();
     else if (lk === 'm') ui.showMap();
     else if (lk === 'n') ctx.env?.toggle?.();
+    else if (lk === 'r') ctx.play?.ride?.();
+    else if (lk === 'c') ui.showCuriosities();
     else if (lk === 'h' || k === '?') ui.showHelp();
   });
 
@@ -1109,7 +1120,14 @@ export function createUI(ctx) {
     /** Live polaroids of the pieces (polaroid.js) — also handy from the console. */
     polaroids,
     isPanelOpen: false,
+    /** The entry whose page is open (null when none is). */
+    get currentEntryId() {
+      return journal.isOpen ? currentEntry?.id ?? null : null;
+    },
     isModalOpen: false,
+    get inIntro() {
+      return !!intro;
+    },
     setProgress(p, label) {
       loader.setProgress(p, label);
     },
@@ -1241,6 +1259,10 @@ export function createUI(ctx) {
     openEntry(id, opts = {}) {
       const entry = content.getEntry(id);
       if (!entry) return console.warn('[ui] unknown entry', id);
+      // (a piece that stands in several places is read where the visitor is: its
+      // neighbours — prev / next — are that place's pages)
+      const here = opts.hotspot?.area ?? opts.area ?? ctx.cameraRig?.spot;
+      if (entry.alsoIn?.includes(here)) entry.area = here;
       const wasOpen = journal.isOpen;
       currentEntry = entry;
       closeModal('nav');
@@ -1261,7 +1283,7 @@ export function createUI(ctx) {
       const rig = ctx.cameraRig;
       if (!rig) return;
       rig.setInset(focusInset());
-      const hs = opts.hotspot ?? ctx.interactions?.findByEntry?.(id);
+      const hs = opts.hotspot ?? ctx.interactions?.findByEntry?.(id, entry.area);
       focusing = true;
       try {
         if (hs) {
@@ -1311,6 +1333,13 @@ export function createUI(ctx) {
     showDestinations() {
       ui.showMap();
     },
+    /** The cabinet of curiosities: secrets, feats and records (a chunk of its own). */
+    async showCuriosities() {
+      const { renderCuriosities } = await import('./curiosities.js');
+      if (!ui.isModalOpen) openModal('curiosities', renderCuriosities(ctx, { close: () => closeModal('nav') }), { wide: true });
+    },
+    openModal,
+    closeModal,
     showHelp() {
       const row = (keys, text) => h('li', {}, h('span', { class: 'help__keys' }, keys.map((k) => h('kbd', {}, k))), h('span', {}, text));
       openModal('help', [
@@ -1321,7 +1350,7 @@ export function createUI(ctx) {
           { class: 'help__list' },
           isTouch
             ? [row(['drag'], 'look around'), row(['pinch'], 'zoom in & out'), row(['two fingers'], 'move sideways'), row(['← swipe', 'swipe →'], 'look round to the edge — then on to the next place'), row(['tap ✦'], 'open a journal page')]
-            : [row(['drag'], 'look around'), row(['scroll'], 'zoom in & out'), row(['right-drag', 'shift-drag'], 'move sideways'), row(['click ✦'], 'open a journal page'), row(['←', '→'], 'previous / next place'), row(['1', '–', '6'], 'jump to a place'), row(['G'], 'guidebook'), row(['M'], 'map'), row(['N'], 'day & night'), row(['Esc'], 'close'), row(['Tab'], 'step through the things at a place')],
+            : [row(['drag'], 'look around'), row(['scroll'], 'zoom in & out'), row(['right-drag', 'shift-drag'], 'move sideways'), row(['click ✦'], 'open a journal page'), row(['←', '→'], 'previous / next place'), row(['1', '–', '6'], 'jump to a place'), row(['G'], 'guidebook'), row(['M'], 'map'), row(['N'], 'day & night'), row(['R'], 'ride the bike'), row(['C'], 'curiosities'), row(['P'], 'take a postcard'), row(['T'], 'the loft’s terminal'), row(['Esc'], 'close'), row(['Tab'], 'step through the things at a place')],
         ),
         h('p', { class: 'help__secret' }, h('span', { html: icon('sparkle') }), isTouch ? 'Not everything here has a sparkle. A few little secrets hide in the glen — tap anything that looks curious, some things answer.' : 'Not everything here has a sparkle. A few little secrets hide in the glen — hover around and see who answers.', foundAllByDay() && h('span', { class: 'help__night' }, ' Some things only show themselves after dark (N).')),
       ]);

@@ -352,7 +352,8 @@ const FRAG_VELVET = /* glsl */ `
     vec3 tLw = vec3(0.2126, 0.7152, 0.0722);
     vec3 tAlb = max(diffuseColor.rgb, vec3(0.002));
     float tIrr = dot(reflectedLight.directDiffuse, tLw) / max(dot(tAlb, tLw), 1e-4);
-    float tSun = smoothstep(0.16, 0.7, tIrr) * (1.0 - tNight);
+    float tSun = smoothstep(0.16, 0.7, tIrr) * (1.0 - tNight) * (1.0 - snowK); // (snow stays snow: systems/season.js)
+    reflectedLight.directDiffuse *= mix(vec3(1.0), vec3(0.84, 0.92, 1.06), snowK);
     if (tSun > 0.002) {
       float tSoilK = tWSoil * (1.0 - tWPath) * (1.0 - 0.45 * tDrift) * 0.85;
       vec3 tOlive = mix(tMossDeep, tMossSun, 0.22 + 0.22 * nSmall) * (0.82 + 0.3 * nFine);

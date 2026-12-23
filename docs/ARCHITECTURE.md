@@ -172,8 +172,27 @@ discoveries. Content lives only in `src/content/content.js`.
 * **Polaroids** (`src/ui/polaroid.js`): until an entry has `images`, its page shows a
   one-off render of the in-world piece (cached per entry, day and night; characters
   turned away or in front are hidden for the photo).
-* **Link previews:** `public/og.jpg` (1200 × 630). The `og:image` URL in `index.html`
-  is absolute and assumes GitHub Pages at `jonnyscode.github.io/portfolio`.
+* **Link previews:** `public/og.jpg` (1200 × 630). Its absolute URL, the canonical
+  address and the sitemap come from `SITE` in `scripts/prerender.js`.
+* **Prerendered guidebook** (`scripts/prerender.js`, a Vite plugin): `content.js` as plain
+  HTML in `index.html`, plus JSON-LD. It is hidden as soon as a script runs (`.has-js`) and
+  comes back when the app cannot load (`__noForest`).
+
+### Play (`src/play/`)
+
+* `index.js` is all that boots: the parked bike, the props, the hotspots and keys. Every
+  game is a dynamic import behind `ctx.play.open(name)` / `ctx.play.ride()`.
+* `LAZY` games own the camera (`ride`, `melody`, `stones`): they use `stage.js` or
+  `rig.setOverride()` and set `ctx.play.busy`; `CARDS` (`dovetail`, `terminal`, `postcard`)
+  open in a modal (`ui.openModal`). `ui.root.is-riding` puts the woodland's own controls away.
+* `ride.js`: bike physics on `getHeight` + `colliders`, floors (bridge, jetty, water) in
+  `floorAt`; acorns, toadstools and the lap's gates are data in `acorns.js`. It pauses
+  whenever a page or modal is open. `mods.ride.teleport(x, z, yaw)` helps testing.
+* **Feats** (`ctx.feats.award(id)`), secrets and records are shown by
+  `src/ui/curiosities.js`; everything is kept in `localStorage` (`woodland:*`).
+* **Winter** (`src/systems/season.js`): one uniform and a patch to the standard materials
+  lays snow on whatever faces up; roofed rooms are listed in `rooms(ctx)`, materials opt out
+  with `SNOW_OFF`. The globe toggles it; `?snow=0|1` overrides it.
 
 ## Running & checking
 
@@ -200,9 +219,11 @@ src/core/              engine, materials (+ textures), palette, rng, noise
 src/world/             layout, ground, lighting, sky, atmosphere, terrain, vegetation, ambient, post
 src/scene/             oak, schreinerei, loft, cottage, riverside (one module + optional folder each)
 src/props/             villagers, snails, signs, lanterns, string lights, tools, decor …
-src/systems/           cameraRig (spots), interactions (hotspots), colliders, env (day/night)
+src/systems/           cameraRig (spots), interactions (hotspots), colliders, env (day/night), season (snow)
+src/play/              the bike ride, mini-games and their props (lazy chunks)
 src/ui/  src/audio/    HTML overlay & synthesized sound
 scripts/shots.mjs      screenshot / smoke harness
+scripts/prerender.js   the guidebook as HTML in index.html, structured data, sitemap
 ```
 
 World modules: `export default async function build(ctx) { …; return { update?(dt, t) } }`,

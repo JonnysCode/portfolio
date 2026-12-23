@@ -234,14 +234,12 @@ export const SPOTS = [
     subtitle: 'Bike building · by the bridge',
     icon: '🚲',
     areas: ['bikes'],
-    // the point of interest is the hero bike (Jonny's own gravel build on its stand)
-    focus: [14.65, 0.6, 8.4],
-    // "the build": low over the stream, three-quarters on the drive side — the hero
-    // bike a third of the frame wide, the open doors and the lit workshop (tool
-    // wall, red cabinet) behind it, the restored bike at the bridge's end on the
-    // left, the hanging sign and the stone arch above (from across the stream the
-    // bike was a speck under a cap that filled the frame)
-    camera: { position: [11.31, 1.45, 10.35], target: [14.99, 0.92, 8.58], fov: 30 },
+    // the point of interest: the bank in front of the doors (the hero bike, the mechanic)
+    focus: [15.4, 0.8, 8.5],
+    // the whole workshop from over the stream: the red cap and the lit arch in the
+    // middle, the mechanic and the bikes on the bank in front, the bridge and the
+    // waterfall on the left (the old lens, low and close, showed half a door)
+    camera: { position: [11.2, 2.4, 13.9], target: [16.6, 1.35, 7.7], fov: 42 },
     // phones: the same side, closer: the bike across the lower middle (above the spot
     // bar, the moss under it in focus), the door and the lit room beside it, the
     // sign and the cap's gills and fairy lights at the top

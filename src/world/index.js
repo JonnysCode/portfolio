@@ -21,6 +21,7 @@ export const WORLD_MODULES = [
   ['schreinerei', () => import('../scene/schreinerei.js')],
   ['loft', () => import('../scene/loft.js')],
   ['cottage', () => import('../scene/cottage.js')],
+  ['zinke', () => import('../scene/zinke.js')],
   ['riverside', () => import('../scene/riverside.js')],
   ['vegetation', () => import('./vegetation.js')],
   ['ambient', () => import('./ambient.js')],

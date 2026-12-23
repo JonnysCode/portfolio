@@ -172,11 +172,19 @@ function drawMap(ctx) {
 
   // ── lettering ──────────────────────────────────────────────────────────────
   parts.push(label(OAK.x + 0.3, OAK.z - 4.8, 'The Great Oak', { size: 1.9, cls: 'is-big' }));
-  parts.push(label(STREAM.points[5].x + 3.4, STREAM.points[5].z - 1, 'the Bächli', { size: 1.4, rotate: -62, cls: 'is-water' }));
-  parts.push(label(STREAM.pond.x, STREAM.pond.z + STREAM.pond.radius + 2, 'Lily Pond', { size: 1.3, cls: 'is-water' }));
-  parts.push(label(F.x + 1, F.z - F.radius + 0.6, 'Waterfall', { size: 1.3, cls: 'is-water' }));
-  parts.push(label(-27, -26.5, 'here be snails', { size: 1.25, rotate: -8, cls: 'is-faint', anchor: 'start' }));
-  parts.push(label(24, 29.5, 'to the village ↓', { size: 1.15, cls: 'is-faint' }));
+  // (along the water, between the loft's shore and the bridge)
+  parts.push(label(14.2, -2.1, 'the Bächli', { size: 1.4, rotate: -67, cls: 'is-water' }));
+  parts.push(label(STREAM.pond.x + STREAM.pond.radius + 0.7, STREAM.pond.z - 0.4, 'Lily Pond', { size: 1.45, cls: 'is-water', anchor: 'start' }));
+  parts.push(label(F.x - 0.4, F.z - F.radius + 0.6, 'Waterfall', { size: 1.45, cls: 'is-water' }));
+  parts.push(label(-19, 24.4, 'here be snails', { size: 1.45, rotate: -7, cls: 'is-faint' }));
+  parts.push(label(-10.6, 29, 'to the village ↓', { size: 1.35, cls: 'is-faint' }));
+
+  // ── small things for those who look twice ──────────────────────────────────
+  const ring = ctx.forest?.fairyRing;
+  if (ring) for (let i = 0; i < 9; i++) parts.push(`<circle cx="${(ring.x + Math.cos(i * 0.698) * 1.25).toFixed(2)}" cy="${(ring.z + Math.sin(i * 0.698) * 1.25).toFixed(2)}" r=".3" fill="#d6f2e2" stroke="#3d2f22" stroke-width=".1"/>`);
+  // the jetty, and the loaner bike by the fork of the path
+  parts.push(`<path d="M3.5 18.2h3.6v1h-3.6z M4.4 18.2v1 M5.3 18.2v1 M6.2 18.2v1" fill="#c99a62" stroke="#3d2f22" stroke-width=".13"/>`);
+  parts.push(`<g transform="translate(4.4 9.4)" fill="none" stroke="#3d2f22" stroke-width=".16" stroke-linecap="round" stroke-linejoin="round"><circle cx="-.95" cy="0" r=".68"/><circle cx=".95" cy="0" r=".68"/><path stroke="#b8402c" stroke-width=".22" d="M-.95 0 L-.45 -.95 H.6 L0 0 Z M0 0 L-.55 -1.2 M.95 0 L.55 -1.25 L.95 -1.4"/></g>`);
 
   // ── compass rose ──────────────────────────────────────────────────────────
   parts.push(`<g transform="translate(25.5 22.5)" class="map-compass">

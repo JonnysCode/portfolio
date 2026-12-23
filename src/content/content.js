@@ -17,9 +17,9 @@
 export const profile = {
   name: 'Jonny',
   fullName: 'Jonathan Gruss',
-  tagline: 'Software Engineer @ ipt · Co-founder of Via Communa · Cabinetmaker',
+  tagline: 'Software Engineer @ ipt · Maker of Zinke · Co-founder of Via Communa · Cabinetmaker',
   intro:
-    'Welcome to my little woodland! I’m a software engineer at ipt, I build Via Communa in my free time, and furniture, bikes and cozy rooms for joy. Wander around, hop on a snail, and poke at anything that looks interesting.',
+    'Welcome to my little woodland! I’m a software engineer at ipt and a trained cabinetmaker. In my free time I build Zinke and Via Communa — and furniture, bikes and cozy rooms for joy. Wander around, hop on a snail (or a bike), and poke at anything that looks interesting.',
   location: 'Winterthur, Switzerland',
   email: 'jonathangruss@gmail.com',
   links: [
@@ -54,7 +54,7 @@ export const areas = {
   code: {
     title: 'Code Loft',
     kicker: 'Software engineering',
-    text: 'A treehouse halfway up the Great Oak, where the screens glow late into the night. By day I build software as a consultant at ipt; in my free time, up here, Via Communa and Via Physio — and the code behind this very woodland.',
+    text: 'A treehouse halfway up the Great Oak, where the screens glow late into the night. By day I build software as a consultant at ipt; in my free time, up here, Zinke, Via Communa and Via Physio — and the code behind this very woodland.',
   },
   home: {
     title: 'Jonny’s Cottage',
@@ -67,6 +67,7 @@ export const areas = {
  * Entries — the things you can click on in the world.
  * Fields:
  *   area       id of the district it belongs to
+ *   alsoIn     further districts that show it too (it stays one entry, one page)
  *   kind       'project' | 'credential' | 'about' | 'contact' | 'note'
  *   title, subtitle, year
  *   summary    one sentence, shown in tooltips and the guidebook
@@ -75,6 +76,7 @@ export const areas = {
  *   tags       short keywords
  *   images     [{ src, alt }]
  *   links      [{ label, href }]
+ *   play       { game, label, icon } a button that opens one of the games (src/play)
  *   featured   shown first in the guidebook
  */
 export const entries = {
@@ -166,6 +168,7 @@ export const entries = {
     summary: 'Whatever is currently clamped to my bench.',
     body: ['DRAFT — Share what you are working on right now. Visitors love a peek behind the scenes.'],
     tags: ['WIP'],
+    play: { game: 'dovetail', label: 'Cut a dovetail', icon: 'dovetail' },
   },
 
   // ─── Bikes ────────────────────────────────────────────────────────────────
@@ -249,6 +252,39 @@ export const entries = {
   },
 
   // ─── Software ─────────────────────────────────────────────────────────────
+  'zinke': {
+    area: 'code',
+    alsoIn: ['woodworking'],
+    kind: 'project',
+    title: 'Zinke',
+    subtitle: 'Furniture design with real joinery, in the browser',
+    year: '2026',
+    summary: 'A few words, a sketch or a photo become a piece of furniture in 3D with real joinery — then plans, a cut list and CNC files.',
+    body: [
+      'Zinke is where my two trades meet. You describe a piece in a few words, or start from a sketch, a photo or a ready-made plan, and see it in 3D with the joints it would really be built with: mortise and tenon, dovetails, dowels, housings. Pull it apart and every tenon and tail is there.',
+      'It thinks along like someone at the bench. It checks whether a shelf will sag, how far a solid top moves with the seasons and whether a joint is strong enough. The AI proposes; the maker decides.',
+      'Then you take it to the workshop: plans to scale, a cut list, a shopping list and the build steps, or DXF and STEP files if a machine does the cutting. It comes with free furniture plans and small workshop calculators, and speaks English, German, French, Spanish and Italian.',
+      'I design and build Zinke on my own, in Winterthur. The name comes from the Zinken, the interlocking teeth of a dovetail joint; look closely at the Z in the logo and you will find one.',
+    ],
+    facts: [
+      ['Role', 'Idea, design and code — all of it'],
+      ['Joinery', 'Mortise & tenon, dovetails, dowels, housings'],
+      ['Takes', 'Words, a sketch, a photo or a free plan'],
+      ['Gives', 'Plans (PDF, SVG), cut list, build steps, DXF, STEP'],
+      ['Checks', 'Sagging shelves, wood movement, joint limits'],
+      ['Price', 'First piece free'],
+    ],
+    tags: ['Furniture design', 'Joinery', 'Parametric 3D', 'AI', 'CNC', 'WebGL'],
+    images: [
+      { src: 'images/zinke-joinery.webp', alt: 'A writing desk in Zinke, pulled apart along its joints' },
+      { src: 'images/zinke-plan.webp', alt: 'One of the free furniture plans on zinke.app' },
+    ],
+    links: [
+      { label: 'zinke.app', href: 'https://zinke.app', primary: true },
+      { label: 'Free furniture plans', href: 'https://zinke.app/plans/' },
+    ],
+    featured: true,
+  },
   'project-backend': {
     area: 'code',
     kind: 'project',
@@ -332,10 +368,11 @@ export const entries = {
     facts: [
       ['Stack', 'three.js, Vite, vanilla JS'],
       ['Assets', '100% procedural — no model or texture files'],
-      ['Extras', 'day/night, secrets to find, synthesized sound'],
+      ['Extras', 'a bike to ride, winter in a snow globe, a terminal, secrets, synthesized sound'],
     ],
     tags: ['three.js', 'WebGL', 'Creative coding', 'Procedural'],
     links: [{ label: 'Source on GitHub', href: 'https://github.com/JonnysCode/portfolio' }],
+    play: { game: 'terminal', label: 'Open the terminal', icon: 'terminal' },
     featured: true,
   },
 
@@ -348,13 +385,13 @@ export const entries = {
     summary: 'Who lives in this cottage.',
     body: [
       'Hi, I am Jonny. I started out as a cabinetmaker: an apprenticeship, then several years at the bench and as an assembly carpenter in Swiss joineries. Then I went back to school — a professional baccalaureate, a bachelor’s in computer science at ZHAW (with an exchange semester in Seoul) and a master’s in computer science at the University of St. Gallen.',
-      'Today I am a Senior Consultant at ipt, where I work as a software engineer. In my free time I build Via Communa, an app for people after a stroke, as its co-founder and CTO. Through all of it, I never stopped making things with my hands.',
+      'Today I am a Senior Consultant at ipt, where I work as a software engineer. In my free time I build Zinke, a furniture design app that knows real joinery, and Via Communa, an app for people after a stroke, as its co-founder and CTO. Through all of it, I never stopped making things with my hands.',
       'DRAFT — A few sentences about what drives you, and what you are looking for.',
     ],
     facts: [
       ['Based in', 'Winterthur, Switzerland'],
       ['Day job', 'Senior Consultant at ipt'],
-      ['Free time', 'Via Communa · Via Physio'],
+      ['Free time', 'Zinke · Via Communa · Via Physio'],
       ['Studied', 'BSc ZHAW · MSc HSG'],
       ['Hands-on', 'Woodworking · Bikes · Interiors'],
     ],
@@ -370,11 +407,10 @@ export const entries = {
   },
 };
 
-/** Entry ids per area, in display order. */
-export function entriesForArea(areaId) {
-  return Object.entries(entries)
-    .filter(([, e]) => e.area === areaId)
-    .map(([id, e]) => ({ id, ...e }));
+/** Entries per area, in display order: the area's own first, then its guests (`alsoIn`; guests: false leaves them out). */
+export function entriesForArea(areaId, { guests = true } = {}) {
+  const all = Object.entries(entries).map(([id, e]) => ({ id, ...e }));
+  return [...all.filter((e) => e.area === areaId), ...(guests ? all.filter((e) => e.alsoIn?.includes(areaId)) : [])];
 }
 
 export function getEntry(id) {

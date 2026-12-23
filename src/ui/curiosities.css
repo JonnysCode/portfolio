@@ -1,0 +1,18 @@
+/* The cabinet of curiosities (the card behind the secrets tag). */
+.modal__card.is-curiosities { width: min(860px, 100%); }
+.curio__bar { height: 9px; margin: 16px 0 7px; border-radius: 9px; overflow: hidden; background: rgba(90, 60, 25, 0.16); box-shadow: inset 0 1px 2px rgba(60, 38, 12, 0.3); }
+.curio__bar i { display: block; height: 100%; min-width: 9px; border-radius: 9px; background: linear-gradient(90deg, #b7832c, #f0cf78); }
+.curio__sum { margin: 0; font-family: var(--font-hand); font-size: 21px; color: var(--ink-soft); }
+.curio__do { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 4px; }
+.curio__head { display: flex; align-items: baseline; gap: 10px; margin: 26px 0 10px; font-family: var(--font-title); font-size: 23px; font-weight: 600; }
+.curio__head span { font: 700 14px/1 var(--font-body); font-variant-numeric: tabular-nums; color: var(--ink-faint); }
+.curio__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.curio { display: flex; gap: 12px; padding: 12px 13px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(90, 60, 25, 0.2); }
+.curio__icon { flex: none; width: 36px; height: 36px; padding: 8px; border-radius: 50%; color: rgba(90, 60, 25, 0.5); box-shadow: inset 0 0 0 1.5px rgba(90, 60, 25, 0.24); }
+.curio b { display: block; font-size: 15px; line-height: 1.3; }
+.curio p { margin: 2px 0 0; font-size: 13.5px; line-height: 1.42; color: var(--ink-soft); }
+.curio.is-found { background: rgba(255, 251, 240, 0.85); box-shadow: inset 0 0 0 1px rgba(183, 131, 44, 0.55), 0 2px 7px rgba(60, 40, 15, 0.1); }
+.curio.is-found .curio__icon { color: #fff6e0; background: radial-gradient(circle at 35% 28%, #e3b04b, #a9741f 70%); box-shadow: inset 0 0 0 1.5px rgba(255, 240, 200, 0.6), 0 2px 5px rgba(90, 50, 5, 0.3); }
+.curio__records { display: flex; flex-wrap: wrap; gap: 14px 34px; margin: 0; }
+.curio__records dt { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+.curio__records dd { margin: 2px 0 0; font-family: var(--font-title); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }

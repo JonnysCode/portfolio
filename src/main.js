@@ -2,9 +2,6 @@
 // Jonny's Woodland — boot sequence.
 // See docs/ARCHITECTURE.md for how the pieces fit together.
 // ─────────────────────────────────────────────────────────────────────────────
-import '@fontsource/fredoka/latin-400.css';
-import '@fontsource/fredoka/latin-600.css';
-import '@fontsource/patrick-hand/latin-400.css';
 import './ui/styles.css';
 
 import * as THREE from 'three';
@@ -24,8 +21,10 @@ import { createEnv } from './systems/env.js';
 import { createInteractions } from './systems/interactions.js';
 import { createCameraRig } from './systems/cameraRig.js';
 import { createNightSecrets } from './systems/nightSecrets.js';
+import { createPlay } from './play/index.js';
 // (patches a shader chunk: before anything compiles)
 import './systems/nearFade.js';
+import { createSeason } from './systems/season.js';
 import { createUI } from './ui/index.js';
 import { createAudio } from './audio/audio.js';
 import { installDebug } from './debug.js';
@@ -170,7 +169,7 @@ async function boot() {
   ctx.ui.setProgress(0.05, 'Planting mushrooms…');
   const labels = {
     lighting: 'Hanging the sun…', sky: 'Painting the sky…', atmosphere: 'Letting the mist in…', terrain: 'Rolling out the moss…',
-    oak: 'Growing the Great Oak…', schreinerei: 'Sharpening chisels…', loft: 'Booting the treehouse…', cottage: 'Putting the kettle on…',
+    oak: 'Growing the Great Oak…', schreinerei: 'Sharpening chisels…', loft: 'Booting the treehouse…', cottage: 'Putting the kettle on…', zinke: 'Cutting dovetails…',
     riverside: 'Filling the stream…', vegetation: 'Unfurling ferns…', ambient: 'Waking the fireflies…', post: 'Polishing the lens…',
   };
   // (texture bakes wait until the world is built — see materials.holdBakes — so
@@ -186,6 +185,17 @@ async function boot() {
     ctx.nightSecrets = createNightSecrets(ctx);
   } catch (err) {
     console.warn('[boot] night secrets skipped', err);
+  }
+  try {
+    ctx.season = createSeason(ctx);
+  } catch (err) {
+    console.warn('[boot] no snow this year', err);
+  }
+  // the loaner bike, the snow globe, the little games
+  try {
+    ctx.play = createPlay(ctx);
+  } catch (err) {
+    console.warn('[boot] play skipped', err);
   }
   ctx.cameraRig = createCameraRig(ctx);
   // the UI follows the camera (spot bar, labels, banners, keyboard hotspots)
